@@ -7,10 +7,10 @@
     "Udayasooriyan Prabudeva",
     "prabud0401"
   ],
-  "jobTitle": "AI Automation & Full-Stack Engineer",
-  "headline": "AI Automation & Full-Stack Engineer | Azure | Dubai, UAE",
-  "description_short": "AI automation and full-stack engineer in Dubai. I build LLM apps, AI agents and web platforms end to end, and run them in production on Azure.",
-  "description_long": "I'm Prabu, an engineer based in Dubai with about five years of IT and software experience. I own systems from planning and design through CI/CD deployment, monitoring and maintenance. At BlueOceanSP (Apr 2025 to Oct 2026) I built and ran an AI product end to end on Azure, worked on hotel-group projects for Highgate, Hilton and Viceroy with AI document extraction and web automations, and handled L2 support with L3 escalation. Through my own company, DPautomationSolution, I deliver AI, automation and full-stack solutions, including the NexaBloom e-commerce platform. I'm currently building with the AI Underground community (SMPL, WorkerVoice UAE) and working on a fashion-label website for a client. I hold a BSc (Hons) Computer Science and Microsoft certifications in Azure, security and AI. Available immediately.",
+  "jobTitle": "AI Solutions Engineer · Azure Cloud & Security · Founder",
+  "headline": "AI Solutions Engineer · Azure Cloud & Security · Founder",
+  "description_short": "AI Solutions Engineer in Dubai. I build AI agents, automations and web platforms from idea to release, on Azure with security built in, then grow them with SEO, social and ads.",
+  "description_long": "I'm Prabu, an AI Solutions Engineer in Dubai and founder of DPautomationSolution, with about five years of IT and software experience. I handle full projects on my own from idea to release: AI agents, automations and web platforms, built on Azure with security built in, then grown with SEO, social media and ads. At BlueOceanSP (Apr 2025 to Oct 2026) I built and ran an AI product end to end on Azure, worked on hotel-group projects for Highgate, Hilton and Viceroy with AI document extraction and web automations, and handled L2 support with L3 escalation. Through DPautomationSolution I deliver those same end-to-end builds, including the NexaBloom e-commerce platform. I'm currently building with the AI Underground community (SMPL, WorkerVoice UAE) and working on a fashion-label website for a client. I hold a BSc (Hons) Computer Science and Microsoft certifications in Azure, security and AI. Available immediately.",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Dubai",
@@ -34,7 +34,8 @@
     "Microsoft Azure",
     "CI/CD",
     "Cloud and L2/L3 IT support",
-    "AI governance"
+    "AI governance",
+    "SEO and digital campaigns"
   ],
   "knowsLanguage": [
     "English",
@@ -229,7 +230,7 @@
     "Full-stack web and e-commerce (Next.js, React, FastAPI)",
     "Azure cloud setup, CI/CD and Microsoft 365 support",
     "AI governance basics (policy, operating model, RACI)",
-    "Social media and Google Ads campaign setup"
+    "Digital growth (SEO, social media and ads campaigns)"
   ],
   "skills": [
     "Python",

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the static site from data/entity.json. Stdlib only (Pillow optional for the OG image).
+"""Generate the static site from data/entity.json. Python standard library only.
 Usage: python3 scripts/sync-site.py [path/to/source-entity.json]
-If a source path is given, it is copied (minus internal fields) into data/entity.json first."""
-import json, sys, os, html, datetime
+If a source path is given, it is copied (minus internal and provenance fields) into data/entity.json first.
+Look: paper and oxblood "project dossier" (assets/style.css, one stylesheet, self-hosted fonts)."""
+import json, sys, os, html, datetime, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "entity.json")
@@ -18,9 +19,18 @@ BASE = E["url"].rstrip("/")
 NAME = E["name"]
 TITLE = E["jobTitle"]
 TODAY = datetime.date.today().isoformat()
-WA = E["contact"]["whatsapp_button"]["url"]
+WA = E["contact"]["whatsapp_button"]["url"]          # used only as a link target, never printed
+WA_LABEL = E["contact"]["whatsapp_button"]["label"]
 EMAIL = E["contact"]["email"]
+LINKS = E["links"]
 esc = html.escape
+
+# Image assets (files live in /assets)
+IMG_PORTRAIT = {"jpg": "/assets/portrait-4x5.jpg", "webp": "/assets/portrait-4x5.webp", "w": 1000, "h": 1250}
+IMG_SQUARE = "/assets/square-512.jpg"
+IMG_OG = "/assets/og-1200x630.jpg"
+OG_ALT = f"{NAME}, {TITLE}"
+PHOTO_ALT = f"Portrait of {NAME}"
 
 def ym(s):
     if not s: return "Present"
@@ -31,7 +41,9 @@ def person_ld():
     return {"@type": "Person", "@id": BASE + "/#person", "name": NAME,
             "alternateName": E.get("alternateName"), "jobTitle": TITLE,
             "description": E["description_short"], "url": BASE + "/",
-            "image": BASE + "/assets/og.png", "email": "mailto:" + EMAIL,
+            "image": {"@type": "ImageObject", "url": BASE + IMG_PORTRAIT["jpg"], "contentUrl": BASE + IMG_PORTRAIT["jpg"],
+                      "width": IMG_PORTRAIT["w"], "height": IMG_PORTRAIT["h"], "caption": PHOTO_ALT},
+            "email": "mailto:" + EMAIL,
             "address": E["address"], "sameAs": E["sameAs"], "knowsAbout": E["knowsAbout"],
             "knowsLanguage": E.get("knowsLanguage"), "alumniOf": E["alumniOf"],
             "worksFor": {"@id": BASE + "/#org"},
@@ -60,13 +72,17 @@ def project_ld(p):
 def ld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
-NAV = [("/", "Home"), ("/projects/", "Projects"), ("/cv/", "CV"), ("/now/", "Now"), ("/hire/", "Hire")]
+NAV = [("/projects/", "Projects"), ("/cv/", "CV"), ("/now/", "Now"), ("/hire/", "Hire")]
+
+THEME_HEAD = """<script>(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')r.setAttribute('data-theme',s)}catch(e){}})();</script>"""
+THEME_FOOT = """<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');if(!b)return;function dark(){var t=r.getAttribute('data-theme');return t?t==='dark':window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}function sync(){var d=dark();b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',d?'true':'false')}sync();b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync()})})();</script>"""
 
 def page(path, title, desc, body, graph, robots="index,follow"):
     url = BASE + path
     full = title if title.startswith(NAME) else f"{title} | {NAME}"
     rel_me = "\n".join(f'<link rel="me" href="{esc(u)}">' for u in E["sameAs"])
-    nav = "".join(f'<a href="{h}"{" class=home" if h=="/" else ""}>{NAME if h=="/" else t}</a>' for h, t in NAV)
+    sect = "/" + path.strip("/").split("/")[0] + "/" if path.strip("/") else "/"
+    nav = "".join(f'<a href="{h}"' + (' aria-current="page"' if h == sect else "") + f'>{t}</a>' for h, t in NAV)
     out = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -82,23 +98,38 @@ def page(path, title, desc, body, graph, robots="index,follow"):
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image" content="{BASE}{IMG_OG}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(OG_ALT)}">
 <meta property="og:site_name" content="{esc(NAME)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@im_dprabu">
 <meta name="twitter:title" content="{esc(full)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/assets/og.png">
+<meta name="twitter:image" content="{BASE}{IMG_OG}">
+<meta name="twitter:image:alt" content="{esc(OG_ALT)}">
 {rel_me}
+<link rel="preload" href="/assets/fonts/Newsreader-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
+{THEME_HEAD}
 {ld(graph)}
 </head>
 <body>
-<header class="top"><div class="wrap"><nav>{nav}</nav></div></header>
-<main class="wrap">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="file-id" href="/">Dossier // {esc(NAME)}</a>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
+<nav class="site-nav" aria-label="Main">{nav}</nav>
+</div></header>
+<main id="main">
 {body}
 </main>
-<footer><div class="wrap">© {datetime.date.today().year} {esc(NAME)} · Dubai, UAE · <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="/press-kit/">Press kit</a> · <a href="/uses/">Uses</a> · Updated {esc(E.get('last_updated', TODAY))}</div></footer>
+<footer class="site-footer"><div class="wrap footer-inner">
+<span>© {datetime.date.today().year} {esc(NAME)} · Dubai, UAE · <a href="mailto:{EMAIL}">{EMAIL}</a></span>
+<span><a href="/press-kit/">Press kit</a> · <a href="/uses/">Uses</a> · <a href="/cv/">CV</a> · Updated {esc(E.get('last_updated', TODAY))}</span>
+</div></footer>
+{THEME_FOOT}
 </body>
 </html>
 """
@@ -107,116 +138,207 @@ def page(path, title, desc, body, graph, robots="index,follow"):
     open(fp, "w", encoding="utf-8").write(out)
     return path
 
-def tags(items): return '<ul class="tags">' + "".join(f"<li>{esc(i)}</li>" for i in items) + "</ul>"
+# ---------- building blocks ----------
+def wrap(inner, cls="dossier-section", aid=None, label=None):
+    a = f' id="{aid}"' if aid else ""
+    l = f' aria-labelledby="{label}"' if label else ""
+    return f'<section class="{cls}"{a}{l}><div class="wrap">{inner}</div></section>'
 
-def contact_btns():
-    return (f'<div class="btns"><a class="btn primary" href="mailto:{EMAIL}">Email me</a>'
-            f'<a class="btn" href="{WA}" rel="noopener">{esc(E["contact"]["whatsapp_button"]["label"])}</a></div>')
+def head_bar(title, kicker, hid, h="h2"):
+    return f'<div class="section-head"><{h} class="section-title" id="{hid}">{esc(title)}</{h}><p class="section-kicker">{esc(kicker)}</p></div>'
 
-def proj_card(p):
-    links = []
-    if p.get("live"): links.append(f'<a href="{esc(p["live"])}" rel="noopener">Live</a>')
-    if p.get("repo"): links.append(f'<a href="{esc(p["repo"])}" rel="noopener">Code</a>')
-    return (f'<div class="card"><h3><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a></h3>'
-            f'<div class="muted">{esc(p["role"])} · <span class="status">{esc(p["status"])}</span></div>'
-            f'<p>{esc(p["one_liner"])}</p>{tags(p["stack"])}<div class="muted">{" · ".join(links)}</div></div>')
+def photo_figure():
+    return (f'<figure class="file-photo-figure"><div class="file-photo-tag"><span>Subject photo</span></div>'
+            f'<div class="file-photo-frame"><picture><source srcset="{IMG_PORTRAIT["webp"]}" type="image/webp">'
+            f'<img src="{IMG_PORTRAIT["jpg"]}" alt="{esc(PHOTO_ALT)}" width="{IMG_PORTRAIT["w"]}" height="{IMG_PORTRAIT["h"]}" fetchpriority="high"></picture></div>'
+            f'<figcaption class="file-photo-caption"><strong>{esc(NAME)}</strong>Dubai, UAE</figcaption></figure>')
 
-def exp_list():
-    return '<ul class="tl">' + "".join(
-        f'<li><strong>{esc(x["title"])}</strong>, {esc(x["org"])}<div class="muted">{ym(x["start"])} – {ym(x["end"])} · {esc(x["type"])}</div><p>{esc(x["summary"])}</p></li>'
-        for x in E["experience"]) + "</ul>"
+def contact_btns(primary_label=None):
+    return (f'<div class="contact-actions"><a class="btn btn-primary" href="mailto:{EMAIL}">{esc(primary_label or "Email me")}</a>'
+            f'<a class="btn" href="{esc(WA)}" target="_blank" rel="noopener noreferrer">{esc(WA_LABEL)}</a>'
+            f'<a class="btn" href="{esc(LINKS["github"])}" target="_blank" rel="noopener noreferrer">GitHub</a>'
+            f'<a class="btn" href="{esc(LINKS["linkedin"])}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>')
+
+def contact_box(title="Send me the brief", kicker="Contact", lead=None):
+    lead = lead or ("If you have a product to ship on Azure, an AI workflow to build, or a team that needs an engineer who can own the work "
+                    "from build to growth, write or message me directly. I am based in Dubai and available immediately.")
+    return wrap(head_bar(title, kicker, "contact-heading") + f'<div class="contact-box"><p class="contact-lead">{esc(lead)}</p>{contact_btns("Email: " + EMAIL)}</div>',
+                aid="contact", label="contact-heading")
+
+def proj_links(p, cls="dossier-links"):
+    l = []
+    if p.get("live"): l.append(f'<a href="{esc(p["live"])}" target="_blank" rel="noopener noreferrer">Live site</a>')
+    if p.get("repo"): l.append(f'<a href="{esc(p["repo"])}" target="_blank" rel="noopener noreferrer">Code on GitHub</a>')
+    return f'<div class="{cls}">' + "".join(l) + "</div>" if l else ""
+
+def status_line(p):
+    return p["status"] + (f" · {p['period']}" if p.get("period") else "")
+
+def fields(rows):
+    return '<dl class="dossier-fields">' + "".join(f'<div class="dossier-row"><dt>{esc(k)}</dt><dd>{v}</dd></div>' for k, v in rows if v) + "</dl>"
+
+def project_rows(p, full=False):
+    rows = ([] if full else [("The brief", esc(p["one_liner"]))]) + [("My part", esc(p["role"])), ("Built with", esc(", ".join(p["stack"]))),
+            ("Status", esc(status_line(p)))]
+    if p.get("detail"): rows.append(("Notes", esc(p["detail"])))
+    ln = proj_links(p)
+    if ln: rows.append(("Links", ln))
+    return rows
+
+def folders():
+    P = E["projects"]
+    radios = "".join(f'<input class="sr-only" type="radio" name="project-tab" id="proj-{i}" aria-label="{esc(p["name"])}"' + (" checked" if i == 1 else "") + ">" for i, p in enumerate(P, 1))
+    tabs = "".join(f'<label class="folder-tab" for="proj-{i}"><span class="tab-num">{i:02d}</span>{esc(p["name"])}</label>' for i, p in enumerate(P, 1))
+    panels = ""
+    for i, p in enumerate(P, 1):
+        rows = project_rows(p)
+        panels += (f'<article class="folder-panel" data-panel="{i}"><div class="panel-header"><h3 class="panel-title">{esc(p["name"])}</h3>'
+                   f'<span class="panel-ref">File {i:02d} of {len(P):02d}</span></div>{fields(rows)}'
+                   f'<p class="panel-more"><a href="/projects/{p["slug"]}/">Open the full file for {esc(p["name"])} →</a></p></article>')
+    return (f'<p class="folder-hint">Select a tab below (scroll sideways to see all {len(P)} files).</p>'
+            f'<div class="dossier-folders">{radios}<div class="folder-tabs">{tabs}</div><div class="folder-panels">{panels}</div></div>')
+
+def ledger():
+    rows = ""
+    for x in E["experience"]:
+        rows += (f'<div class="ledger-row"><div class="ledger-meta"><span class="ledger-period">{ym(x["start"])} – {ym(x["end"])}</span>{esc(x["type"])}</div>'
+                 f'<div><h3 class="ledger-role">{esc(x["title"])}</h3><p class="ledger-org">{esc(x["org"])}</p><p class="ledger-summary">{esc(x["summary"])}</p></div></div>')
+    return f'<div class="ledger">{rows}</div>'
+
+def exam_cards():
+    out = ""
+    for c in E["certifications"]:
+        code = c["code"] if len(c["code"]) <= 8 else c["code"].split()[0]
+        prog = c["status"] != "Completed"
+        out += (f'<div class="exam-card{" exam-card--progress" if prog else ""}"><div class="exam-card-top"><span class="exam-code">{esc(code)}</span>'
+                f'<span class="exam-status">{esc(c["status"])}</span></div><p class="exam-name">{esc(c["name"])}<br><span class="muted">{esc(c["issuer"])}</span></p></div>')
+    return f'<div class="exam-grid">{out}</div>'
 
 def cert_table():
-    return "<table>" + "".join(f'<tr><td>{esc(c["name"])}{" (" + esc(c["code"]) + ")" if c["code"] not in c["name"] else ""}</td><td>{esc(c["issuer"])}</td><td class="status">{esc(c["status"])}</td></tr>'
-                               for c in E["certifications"]) + "</table>"
+    return '<table class="kv">' + "".join(f'<tr><th scope="row">{esc(c["code"] if len(c["code"])<=8 else c["code"].split()[0])}</th><td>{esc(c["name"])}<br><span class="muted">{esc(c["issuer"])}</span></td><td class="status-text">{esc(c["status"])}</td></tr>' for c in E["certifications"]) + "</table>"
 
-def edu_list():
-    return "<ul>" + "".join(f'<li><strong>{esc(d["degree"])}</strong>, {esc(d["institution"])} <span class="muted">({ym(d["end"]) if len(d["end"] or "")>4 else d["end"]})</span></li>' for d in E["education"]) + "</ul>"
+def service_list():
+    return '<ol class="service-list">' + "".join(f'<li class="service-item"><span class="service-num">{i:02d}</span><span class="service-text">{esc(s)}</span></li>' for i, s in enumerate(E["services"], 1)) + "</ol>"
+
+def edu_items():
+    out = ""
+    for d in E["education"]:
+        end = d.get("end") or ""
+        dates = ym(end) if len(end) > 4 else end
+        start = d.get("start")
+        dtxt = (ym(start) + " – " if start else "") + dates
+        out += f'<li class="edu-item"><span class="edu-degree">{esc(d["degree"])}</span><span class="edu-inst">{esc(d["institution"])}</span><span class="edu-dates">{esc(dtxt)}</span></li>'
+    return f'<ul class="edu-list">{out}</ul>'
+
+def community_block():
+    return '<div class="community-block">' + "".join(f'<div class="community-item"><p class="community-name">{esc(c["name"])}</p><p class="community-detail">{esc(c["detail"])}</p></div>' for c in E["community"]) + "</div>"
+
+def number_word(n):
+    return {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}.get(n, str(n))
 
 pages = []
 G = [person_ld(), org_ld(), website_ld()]
+P = E["projects"]
+sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", E["description_long"])
+hero_p = [" ".join(sents[:2]), sents[2]] if len(sents) >= 3 else [E["description_long"]]
 
-# index
-body = f"""<div class="hero">
-<span class="badge">● Available now</span><span class="loc">Dubai, UAE</span>
-<h1>{esc(NAME)}</h1>
-<p class="title">{esc(TITLE)}</p>
-<p>{esc(E["description_short"])}</p>
-<div class="btns"><a class="btn primary" href="/hire/">Hire me</a><a class="btn" href="/cv/">View CV</a><a class="btn" href="mailto:{EMAIL}">Email</a><a class="btn" href="{WA}" rel="noopener">WhatsApp</a></div>
-</div>
-<section id="about"><h2>About</h2><p>{esc(E["description_long"])}</p></section>
-<section id="services"><h2>Services</h2><ul>{"".join(f"<li>{esc(s)}</li>" for s in E["services"])}</ul></section>
-<section id="projects"><h2>Featured projects</h2><div class="grid">{"".join(proj_card(p) for p in E["projects"])}</div></section>
-<section id="experience"><h2>Experience</h2>{exp_list()}</section>
-<section id="skills"><h2>Skills</h2>{tags(E["skills"])}</section>
-<section id="certifications"><h2>Certifications</h2>{cert_table()}</section>
-<section id="education"><h2>Education</h2>{edu_list()}</section>
-<section id="community"><h2>Community</h2><ul>{"".join(f"<li><strong>{esc(c['name'])}</strong>: {esc(c['detail'])}</li>" for c in E["community"])}</ul></section>
-<section id="contact"><h2>Contact</h2><p>Based in Dubai, UAE. Available now for full-time roles and freelance projects.</p>{contact_btns()}</section>"""
+# ---------- home ----------
+hero = (f'<section class="hero" id="top" aria-labelledby="hero-name"><div class="wrap"><div class="hero-grid"><div>'
+        f'<div class="file-label-bar"><span class="file-label-main">File: {esc(NAME)}</span><span class="file-label-meta">Dubai, UAE · {esc(E.get("availability", "Available now"))}</span></div>'
+        f'<h1 class="hero-name" id="hero-name">{esc(NAME)}</h1><p class="hero-headline">{esc(TITLE)}</p>'
+        + "".join(f'<p class="hero-copy">{esc(t)}</p>' for t in hero_p) +
+        f'<div class="hero-actions"><a class="btn btn-primary" href="#contact">Send me the brief</a><a class="btn" href="#projects">Open project files</a><a class="btn" href="/cv/">View CV</a></div>'
+        f'</div>{photo_figure()}</div></div></section>')
+body = hero
+body += wrap(head_bar("Project files", f"01 / {number_word(len(P))} builds", "projects-heading") + folders(), aid="projects", label="projects-heading")
+body += wrap(head_bar("Where I have worked", "02 / Experience", "experience-heading") + ledger(), aid="experience", label="experience-heading")
+body += wrap(head_bar("Exams", "03 / Certifications", "exams-heading") + exam_cards(), aid="exams", label="exams-heading")
+body += wrap(head_bar("What I can take on", "04 / Services", "services-heading") + service_list() + f'<h3 class="sub-heading" style="margin-top:32px">Working stack</h3><p class="stack-text">{esc(", ".join(E["skills"]))}</p>', aid="services", label="services-heading")
+body += wrap(head_bar("Background", "05 / Education and community", "background-heading") +
+             f'<div class="background-grid"><div><h3 class="sub-heading">Education</h3>{edu_items()}</div><div><h3 class="sub-heading">Community</h3>{community_block()}</div></div>', aid="background", label="background-heading")
+body += contact_box(kicker="06 / Contact")
 pp = {"@type": "ProfilePage", "@id": BASE + "/#profilepage", "url": BASE + "/", "mainEntity": {"@id": BASE + "/#person"},
       "isPartOf": {"@id": BASE + "/#website"}, "dateModified": E.get("last_updated", TODAY)}
-pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in E["projects"]]))
+pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in P]))
 
-# projects index + detail
-body = "<h1>Projects</h1>" + '<div class="grid">' + "".join(proj_card(p) for p in E["projects"]) + "</div>"
-pages.append(page("/projects/", "Projects", f"Projects by {NAME}: " + ", ".join(p["name"] for p in E["projects"]), body, G + [project_ld(p) for p in E["projects"]]))
-for p in E["projects"]:
-    rows = [("Role", p["role"]), ("Status", p["status"]), ("Period", p.get("period")), ("Stack", ", ".join(p["stack"]))]
-    links = ""
-    if p.get("live"): links += f'<a class="btn primary" href="{esc(p["live"])}" rel="noopener">Open live site</a>'
-    if p.get("repo"): links += f'<a class="btn" href="{esc(p["repo"])}" rel="noopener">View code</a>'
-    body = (f'<p class="muted"><a href="/projects/">← All projects</a></p><h1>{esc(p["name"])}</h1><p class="title">{esc(p["one_liner"])}</p>'
-            + "<table>" + "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in rows if v) + "</table>"
-            + (f'<p>{esc(p["detail"])}</p>' if p.get("detail") else "")
-            + (f'<div class="btns">{links}</div>' if links else "") + contact_btns())
+# ---------- projects index + detail ----------
+cards = ""
+for i, p in enumerate(P, 1):
+    cards += (f'<article class="index-card"><div class="index-card-top"><span>File {i:02d}</span><span>{esc(p["status"].split(" (")[0])}</span></div>'
+              f'<h2><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a></h2><p>{esc(p["one_liner"])}</p>'
+              f'<p class="muted">{esc(p["role"])}</p><p class="stack-text">{esc(", ".join(p["stack"]))}</p></article>')
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Project files</span><span class="file-label-meta">{number_word(len(P))} builds</span></div>'
+        f'<h1 class="page-title">Projects</h1><p class="page-lead">Client work and my own builds, from first sketch to release. Open a file for the brief, my part, the stack and the current status.</p></div></section>'
+        + wrap(f'<div class="index-grid">{cards}</div>') + contact_box())
+pages.append(page("/projects/", "Projects", f"Projects by {NAME}: " + ", ".join(p["name"] for p in P), body, G + [project_ld(p) for p in P]))
+
+for i, p in enumerate(P, 1):
+    prev_ = P[i - 2] if i > 1 else None
+    next_ = P[i] if i < len(P) else None
+    nav_ = '<div class="file-nav">' + (f'<a href="/projects/{prev_["slug"]}/">← {esc(prev_["name"])}</a>' if prev_ else "<span></span>") + \
+           (f'<a href="/projects/{next_["slug"]}/">{esc(next_["name"])} →</a>' if next_ else "<span></span>") + "</div>"
+    body = (f'<section class="page-head"><div class="wrap"><a class="back-link" href="/projects/">← All project files</a>'
+            f'<div class="file-label-bar"><span class="file-label-main">File {i:02d} of {len(P):02d}</span><span class="file-label-meta">{esc(p["status"].split(" (")[0])}</span></div>'
+            f'<h1 class="page-title">{esc(p["name"])}</h1><p class="page-lead">{esc(p["one_liner"])}</p></div></section>'
+            + wrap(f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}')
+            + contact_box())
     pages.append(page(f"/projects/{p['slug']}/", p["name"], p["one_liner"], body, G + [project_ld(p)]))
 
-# cv
-body = (f'<h1>{esc(NAME)}</h1><p class="title">{esc(TITLE)} · Dubai, UAE · <a href="mailto:{EMAIL}">{EMAIL}</a></p>'
-        f'<section><h2>Summary</h2><p>{esc(E["description_long"])}</p></section>'
-        f'<section><h2>Experience</h2>{exp_list()}</section>'
-        f'<section><h2>Projects</h2><ul>' + "".join(f'<li><strong>{esc(p["name"])}</strong> ({esc(p["role"])}): {esc(p["one_liner"])}</li>' for p in E["projects"]) + "</ul></section>"
-        f'<section><h2>Skills</h2>{tags(E["skills"])}</section>'
-        f'<section><h2>Certifications</h2>{cert_table()}</section>'
-        f'<section><h2>Education</h2>{edu_list()}</section>'
-        f'<section><h2>Languages</h2><p>{esc(", ".join(E.get("knowsLanguage", [])))}</p></section>'
-        '<p class="muted">Print this page (Ctrl/Cmd + P) to save it as a PDF.</p>')
+# ---------- cv ----------
+cv_proj = '<ul class="plain-list">' + "".join(f'<li><strong>{esc(p["name"])}</strong> ({esc(p["role"])}): {esc(p["one_liner"])}</li>' for p in P) + "</ul>"
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Curriculum vitae</span><span class="file-label-meta">Print this page to save a PDF</span></div>'
+        f'<h1 class="page-title">{esc(NAME)}</h1><p class="hero-headline" style="margin-bottom:12px">{esc(TITLE)}</p>'
+        f'<p class="cv-top"><span>Dubai, UAE</span><span><a href="mailto:{EMAIL}">{EMAIL}</a></span><span>{esc(E.get("availability", ""))}</span></p></div></section>'
+        + wrap(head_bar("Summary", "01", "cv-sum") + f'<div class="prose"><p>{esc(E["description_long"])}</p></div>')
+        + wrap(head_bar("Experience", "02", "cv-exp") + ledger())
+        + wrap(head_bar("Projects", "03", "cv-proj") + cv_proj)
+        + wrap(head_bar("Skills", "04", "cv-skills") + f'<p class="stack-text">{esc(", ".join(E["skills"]))}</p>')
+        + wrap(head_bar("Certifications", "05", "cv-cert") + cert_table())
+        + wrap(head_bar("Education", "06", "cv-edu") + edu_items() + f'<h3 class="sub-heading" style="margin-top:28px">Languages</h3><p>{esc(", ".join(E.get("knowsLanguage", [])))}</p>'))
 pages.append(page("/cv/", "CV", f"CV of {NAME}, {TITLE} in Dubai.", body, G))
 
-# hire
-body = (f'<h1>Hire me</h1><p><span class="badge">● Available now</span> <span class="loc">Dubai, UAE · on-site, hybrid or remote</span></p>'
-        f'<p>I am open to full-time roles (AI engineer, AI automation, full-stack, Azure and IT support) and freelance projects.</p>'
-        f'<section><h2>What I can do for you</h2><ul>{"".join(f"<li>{esc(s)}</li>" for s in E["services"])}</ul></section>'
-        f'<section><h2>Get in touch</h2>{contact_btns()}</section>')
+# ---------- hire ----------
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Hire</span><span class="file-label-meta">Dubai, UAE · on-site, hybrid or remote</span></div>'
+        f'<h1 class="page-title">Hire me</h1><p class="page-lead">{esc(E.get("availability", "Available now"))}. I am open to full-time roles (AI engineer, AI automation, full-stack, Azure and IT support) and freelance projects.</p></div></section>'
+        + wrap(head_bar("What I can take on", "Services", "hire-services") + service_list())
+        + contact_box("Get in touch", "Contact", "Tell me what you need built or run. I will reply with how I would approach it and when I can start."))
 pages.append(page("/hire/", "Hire me", f"Hire {NAME}: available now in Dubai for AI, automation and full-stack work.", body, G))
 
-# now
-cur = [p for p in E["projects"] if "progress" in p["status"] or "present" in (p.get("period") or "")]
+# ---------- now ----------
+cur = [p for p in P if "progress" in p["status"] or "present" in (p.get("period") or "")]
 ip = [c for c in E["certifications"] if c["status"] == "In progress"]
-body = (f'<h1>Now</h1><p class="muted">Updated {esc(E.get("last_updated", TODAY))}</p>'
-        '<section><h2>Working on</h2><ul>' + "".join(f'<li><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a>: {esc(p["one_liner"])} <span class="muted">({esc(p["status"])})</span></li>' for p in cur) + "</ul></section>"
-        '<section><h2>Studying</h2><ul>' + "".join(f'<li>{esc(c["name"])} ({esc(c["code"])})</li>' for c in ip) + "</ul></section>"
-        '<section><h2>Open to</h2><p>Full-time roles in the UAE and freelance projects. Available now.</p></section>')
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Now</span><span class="file-label-meta">Updated {esc(E.get("last_updated", TODAY))}</span></div>'
+        f'<h1 class="page-title">Now</h1><p class="page-lead">What I am working on at the moment.</p></div></section>'
+        + wrap(head_bar("Working on", "Projects", "now-work") + '<ul class="plain-list">' + "".join(f'<li><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a>: {esc(p["one_liner"])} <span class="muted">({esc(p["status"])})</span></li>' for p in cur) + "</ul>")
+        + wrap(head_bar("Studying", "Exams in progress", "now-study") + '<ul class="plain-list">' + "".join(f'<li>{esc(c["name"])} ({esc(c["code"])})</li>' for c in ip) + "</ul>")
+        + wrap(head_bar("Open to", "Availability", "now-open") + '<div class="prose"><p>Full-time roles in the UAE and freelance projects. Available now.</p></div>')
+        + contact_box())
 pages.append(page("/now/", "Now", f"What {NAME} is working on now.", body, G))
 
-# uses
-body = ('<h1>Uses</h1><p>The stack and tools I build with day to day.</p>'
-        f'<section><h2>Stack</h2>{tags(E["skills"])}</section>'
-        '<section><h2>How I work</h2><p>Plan → design → build → deploy through CI/CD → monitor → maintain. I use AI coding agents under my direction for delivery speed, with tests and CI checks on every change.</p></section>')
+# ---------- uses ----------
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Uses</span><span class="file-label-meta">Tools and stack</span></div>'
+        f'<h1 class="page-title">Uses</h1><p class="page-lead">The stack and tools I build with day to day.</p></div></section>'
+        + wrap(head_bar("Stack", "Tools", "uses-stack") + f'<p class="stack-text">{esc(", ".join(E["skills"]))}</p>')
+        + wrap(head_bar("How I work", "Method", "uses-how") + '<div class="prose"><p>Plan → design → build → deploy through CI/CD → monitor → maintain. I use AI coding agents under my direction for delivery speed, with tests and CI checks on every change.</p></div>'))
 pages.append(page("/uses/", "Uses", f"Tools and stack used by {NAME}.", body, G))
 
-# press kit
-body = (f'<h1>Press kit</h1><section><h2>Name</h2><p>{esc(NAME)} (Prabu)</p></section>'
-        f'<section><h2>Title</h2><p>{esc(TITLE)}</p></section>'
-        f'<section><h2>Short bio</h2><p>{esc(E["description_short"])}</p></section>'
-        f'<section><h2>Long bio</h2><p>{esc(E["description_long"])}</p></section>'
-        f'<section><h2>Image</h2><p><a href="/assets/og.png">Social card (1200×630 PNG)</a></p></section>'
-        f'<section><h2>Links</h2><ul>' + "".join(f'<li><a href="{esc(u)}" rel="me noopener">{esc(u)}</a></li>' for u in E["sameAs"]) + "</ul></section>"
-        f'<section><h2>Contact</h2>{contact_btns()}</section>')
+# ---------- press kit ----------
+body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Press kit</span><span class="file-label-meta">Bios, photos and links</span></div>'
+        f'<h1 class="page-title">Press kit</h1></div></section>'
+        + wrap(head_bar("Name and title", "01", "pk-name") + f'<div class="prose"><p><strong>{esc(NAME)}</strong> (Prabu)<br>{esc(TITLE)}</p></div>')
+        + wrap(head_bar("Short bio", "02", "pk-short") + f'<div class="prose"><p>{esc(E["description_short"])}</p></div>')
+        + wrap(head_bar("Long bio", "03", "pk-long") + f'<div class="prose"><p>{esc(E["description_long"])}</p></div>')
+        + wrap(head_bar("Photos", "04", "pk-photo") + f'<div class="press-photos"><img src="{IMG_SQUARE}" alt="{esc(PHOTO_ALT)}" width="512" height="512" loading="lazy"><ul class="plain-list">'
+               f'<li><a href="{IMG_PORTRAIT["jpg"]}" download>Portrait, 4:5 (1000×1250 JPG)</a></li><li><a href="{IMG_SQUARE}" download>Square (512×512 JPG)</a></li>'
+               f'<li><a href="{IMG_OG}" download>Social card (1200×630 JPG)</a></li></ul></div>')
+        + wrap(head_bar("Links", "05", "pk-links") + '<ul class="plain-list">' + "".join(f'<li><a href="{esc(u)}" rel="me noopener">{esc(u)}</a></li>' for u in E["sameAs"]) + "</ul>")
+        + contact_box())
 pages.append(page("/press-kit/", "Press kit", f"Bios, links and images for {NAME}.", body, G))
 
-# 404
-page("/404.html", "Page not found", "Page not found.", '<h1>Page not found</h1><p><a href="/">Go to the home page</a></p>', G, robots="noindex")
+# ---------- 404 ----------
+page("/404.html", "Page not found", "Page not found.",
+     '<section class="not-found"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Error 404</span><span class="file-label-meta">File not found</span></div>'
+     '<h1 class="page-title">Page not found</h1><p class="page-lead">There is no file at this address.</p><p><a class="btn btn-primary" href="/">Go to the home page</a> <a class="btn" href="/projects/">See the project files</a></p></div></section>', G, robots="noindex")
 
 # sitemap, robots
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -238,21 +360,5 @@ full += ["", "## Community", ""] + [f"- {c['name']}: {c['detail']}" for c in E["
 full += ["", "## Links", ""] + [f"- {u}" for u in E["sameAs"]] + [""]
 open(os.path.join(ROOT, "llms-full.txt"), "w").write("\n".join(full))
 
-# OG image (optional)
-try:
-    from PIL import Image, ImageDraw, ImageFont
-    img = Image.new("RGB", (1200, 630), (13, 17, 23)); d = ImageDraw.Draw(img)
-    def font(sz, bold=False):
-        for f in (["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"] if bold else []) + ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
-            if os.path.exists(f): return ImageFont.truetype(f, sz)
-        return ImageFont.load_default()
-    d.rectangle([0, 0, 18, 630], fill=(88, 166, 255))
-    d.text((80, 170), NAME, font=font(64, True), fill=(230, 237, 243))
-    d.text((80, 270), TITLE, font=font(40), fill=(154, 164, 178))
-    d.text((80, 350), "Dubai, UAE  ·  Available now", font=font(34), fill=(63, 185, 80))
-    d.text((80, 520), BASE.replace("https://", ""), font=font(30), fill=(88, 166, 255))
-    img.save(os.path.join(ROOT, "assets", "og.png"))
-except Exception as ex:
-    print("OG image skipped:", ex)
 
 print("Generated", len(pages) + 1, "pages")

@@ -75,7 +75,7 @@ def ld(graph):
 NAV = [("/projects/", "Projects"), ("/cv/", "CV"), ("/now/", "Now"), ("/hire/", "Hire")]
 
 THEME_HEAD = """<script>(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')r.setAttribute('data-theme',s)}catch(e){}})();</script>"""
-THEME_FOOT = """<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');if(!b)return;function dark(){var t=r.getAttribute('data-theme');return t?t==='dark':window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}function sync(){var d=dark();b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',d?'true':'false')}sync();b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync()})})();</script>"""
+THEME_FOOT = """<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');if(!b)return;function dark(){return r.getAttribute('data-theme')==='dark'}function sync(){var d=dark();b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',d?'true':'false')}sync();b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync()})})();</script>"""
 
 def page(path, title, desc, body, graph, robots="index,follow"):
     url = BASE + path
@@ -92,7 +92,7 @@ def page(path, title, desc, body, graph, robots="index,follow"):
 <meta name="description" content="{esc(desc)}">
 <meta name="author" content="{esc(NAME)}">
 <meta name="robots" content="{robots}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="{'profile' if path=='/' else 'website'}">
 <meta property="og:title" content="{esc(full)}">

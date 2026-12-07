@@ -6,7 +6,6 @@
 
 :root{--paper:#F4F1EA;--surface:#FAF8F3;--tab-idle:#E9E4D8;--ink:#1E1E1C;--ink-muted:#58554E;--rule:#D3CCC0;--rule-strong:#9E9689;--accent:#8C2F1B;--accent-ink:#FAF8F3;--shadow-flat:#DCD5C8;--font-serif:'Newsreader',Georgia,'Times New Roman',serif;--font-sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--max-w:1080px;--measure:64ch;color-scheme:light}
 :root[data-theme="dark"]{--paper:#151413;--surface:#1C1A18;--tab-idle:#11100F;--ink:#E9E4DA;--ink-muted:#A9A297;--rule:#322F2A;--rule-strong:#5E584F;--accent:#D9876F;--accent-ink:#151413;--shadow-flat:#0B0A09;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#151413;--surface:#1C1A18;--tab-idle:#11100F;--ink:#E9E4DA;--ink-muted:#A9A297;--rule:#322F2A;--rule-strong:#5E584F;--accent:#D9876F;--accent-ink:#151413;--shadow-flat:#0B0A09;color-scheme:dark}}
 
 *, *::before, *::after {
       box-sizing: border-box;
@@ -247,9 +246,11 @@
 
     @media (min-width: 840px) {
       .hero-grid {
-        grid-template-columns: minmax(0, 1fr) 290px;
+        grid-template-columns: 290px minmax(0, 1fr);
         gap: 56px;
       }
+      .hero-grid > .file-photo-figure { grid-column: 1; grid-row: 1; }
+      .hero-grid > div { grid-column: 2; grid-row: 1; }
     }
 
     .file-label-bar {

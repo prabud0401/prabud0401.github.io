@@ -83,7 +83,25 @@
       "live": "https://nexabloom.lk",
       "status": "live (v1.0.0 deployed 2 Nov 2026)",
       "period": "Oct 2026 - present",
-      "detail": "Catalogue, cart, cash-on-delivery and bank-transfer checkout, order tracking, admin panel with 2FA and audit log, 1,500+ automated tests. Built with AI coding agents under my direction. MCP server for store management in progress."
+      "detail": "Catalogue, cart, cash-on-delivery and bank-transfer checkout, order tracking, admin panel with 2FA and audit log, 1,500+ automated tests. Built with AI coding agents under my direction. MCP server for store management in progress.",
+      "caseStudy": {
+        "problem": "A Sri Lankan retailer needed an online shop. It had to work in English, Sinhala and Tamil. It had to feel right on a phone. And checkout had to match how people pay in Sri Lanka: cash on delivery, or a bank transfer with a payment slip.",
+        "role": "I am the tech lead and the developer. I owned the plan, the build, the launch and the work after launch. I built it with AI coding agents under my direction. I wrote the backlog, set the rules and reviewed the output.",
+        "built": "- A mobile-first shop with its own routes and copy for each of the three languages.\n- Catalogue, cart and checkout, with cash on delivery and bank transfer. For a transfer, the customer uploads a slip so the shop can check it before packing.\n- Order tracking, so a customer can see what happened to an order without calling.\n- An admin panel with two-factor sign-in and an audit log of changes to prices, stock, slips and settings.\n- More than 1,500 automated tests, plus browser tests for both checkout paths.\n- A GitHub Actions pipeline on every push, a nightly encrypted database backup, and a daily maintenance job.",
+        "builtLabel": "What I built",
+        "stack": "Next.js, TypeScript, Cloudflare Workers, Supabase, GitHub Actions. Tests with Vitest and Playwright.",
+        "outcome": "Version 1.0.0 went live on 2 November 2026. I kept shipping after launch: better product pages on mobile, and Sinhala and Tamil product titles and short descriptions. An MCP server so the owner can manage the store through a connected assistant is in progress.",
+        "links": [
+          {
+            "label": "Live",
+            "url": "https://nexabloom.lk"
+          },
+          {
+            "label": "Write-up",
+            "url": "https://prabud0401.github.io/writing/how-i-built-nexabloom/"
+          }
+        ]
+      }
     },
     {
       "slug": "smpl",
@@ -97,7 +115,21 @@
       "repo": null,
       "live": null,
       "status": "in progress (Week 1 demo 11 Dec 2026)",
-      "period": "Dec 2026 - present"
+      "period": "Dec 2026 - present",
+      "caseStudy": {
+        "problem": "Micro-businesses in the UAE need help with sales and invoicing. An AI agent can help. But a sale is not a chat reply. Once it is recorded, stock moves and an invoice exists. A wrong price or a double action is hard to undo.",
+        "role": "I am the frontend engineer (React) on the AI Underground builder team. SMPL is a team build. I own the screen the shop owner uses.",
+        "built": "The rule for SMPL is simple: the agent can prepare a sale, but a person must approve it before it is recorded. My part is making that rule clear on a phone:\n- The owner types what they want in plain language.\n- They see a clear preview, not a surprise.\n- They approve or reject.\n- After a yes, they see proof of what was saved.\n\nThe design goal for the pending state is that a double tap or a network retry cannot create two sales.",
+        "builtLabel": "What I'm building",
+        "stack": "React, with an AI/LLM agent behind it.",
+        "outcome": "In progress since December 2026. The team is still shaping the first demo. I am not claiming any production use.",
+        "links": [
+          {
+            "label": "Write-up",
+            "url": "https://prabud0401.github.io/writing/an-ai-agent-that-asks-before-it-acts/"
+          }
+        ]
+      }
     },
     {
       "slug": "workervoice-uae",
@@ -110,7 +142,13 @@
       "repo": null,
       "live": null,
       "status": "in progress",
-      "period": "Dec 2026 - present"
+      "period": "Dec 2026 - present",
+      "caseStudy": {
+        "problem": "Foreign workers in the UAE often find it hard to understand their legal rights.",
+        "role": "I am a builder on AI Underground Team 2. WorkerVoice UAE is a team build and our entry for the Create AI Agents Championship, run with the Dubai Chamber of Digital Economy.",
+        "stack": "AI agents.",
+        "outcome": "In progress since December 2026. The submission window runs into early January 2027."
+      }
     },
     {
       "slug": "yumee",
@@ -125,7 +163,15 @@
       "repo": null,
       "live": null,
       "status": "in progress (planning and build)",
-      "period": "Dec 2026 - present"
+      "period": "Dec 2026 - present",
+      "caseStudy": {
+        "problem": "A custom-fit ethnic fashion label needed a website, social pages and an ad-campaign plan.",
+        "role": "I am the developer and project lead on this client project.",
+        "built": "I am building the website, the social pages and the ad-campaign plan. The website is a Next.js app styled with Tailwind CSS.",
+        "builtLabel": "What I'm building",
+        "stack": "Next.js, TypeScript, Tailwind CSS.",
+        "outcome": "In progress since December 2026. It is in planning and build, so it is not live yet."
+      }
     },
     {
       "slug": "visionhub",
@@ -142,7 +188,25 @@
       "repo": "https://github.com/prabud0401/VisionHub",
       "live": "https://studio--visionhub-uffkz.us-central1.hosted.app/",
       "status": "live demo",
-      "period": null
+      "period": null,
+      "caseStudy": {
+        "problem": "Digital artists, designers and hobbyists want AI image tools in one place. They need to generate images, improve prompts and edit results without switching tools.",
+        "role": "I created it, end to end.",
+        "built": "A full-stack app for AI images.\n- Text-to-image generation using Gemini.\n- A prompt enhancer that rewrites a short prompt into a detailed one.\n- Image-to-prompt: upload an image and get a prompt that could recreate it.\n- Editing tools: background removal, and outpainting to new aspect ratios.\n- Sign-in with Google or a username and password, and a private gallery for each user.\n- A credit system. Payments are simulated, not real.\n- An admin panel for users, images and payment approvals, locked behind a secret code.",
+        "builtLabel": "What I built",
+        "stack": "Next.js, TypeScript, Tailwind CSS, Gemini and Genkit, Firebase (Authentication, Firestore, Storage), Firebase App Hosting.",
+        "outcome": "A live demo is running. The repo was last updated in August 2025.",
+        "links": [
+          {
+            "label": "Live demo",
+            "url": "https://studio--visionhub-uffkz.us-central1.hosted.app/"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/prabud0401/VisionHub"
+          }
+        ]
+      }
     },
     {
       "slug": "pulse",
@@ -159,7 +223,21 @@
       "repo": "https://github.com/prabud0401/pulse",
       "live": null,
       "status": "repo public",
-      "period": null
+      "period": null,
+      "caseStudy": {
+        "problem": "Pulse is meant to be one place for professional and personal life. That needs web, mobile and API apps that share the same core logic, auth and UI.",
+        "role": "I created it.",
+        "built": "A TypeScript monorepo, started in September 2026.\n- A Next.js web app and an Expo mobile app.\n- An Express API server.\n- Shared packages for core logic, the database (Drizzle ORM), auth, UI and config.\n- Docker for local databases, and a Turborepo and pnpm workspace to run it all.",
+        "builtLabel": "What I built",
+        "stack": "Next.js, Expo, Express, Drizzle, Docker, TypeScript.",
+        "outcome": "The repo is public under the AGPL-3.0 licence, and was last updated in September 2026. It is a foundation, not a launched product. There is no live site.",
+        "links": [
+          {
+            "label": "Code",
+            "url": "https://github.com/prabud0401/pulse"
+          }
+        ]
+      }
     },
     {
       "slug": "prabu-life-os",
@@ -175,7 +253,21 @@
       "repo": "https://github.com/prabud0401/prabu-life-os",
       "live": null,
       "status": "in progress",
-      "period": null
+      "period": null,
+      "caseStudy": {
+        "problem": "Finance activity arrives by email, SMS and bank statements, across Gmail and Outlook. This tool pulls it into one place that an AI assistant can work with.",
+        "role": "I created it. It is a personal tool, built with AI coding agents under my direction.",
+        "built": "An MCP server and REST API that syncs finance emails from Gmail and Outlook into Notion.\n- An MCP endpoint so assistants can call it as tools.\n- A finance ledger in Postgres, filled from emails, SMS and bank-statement PDFs.\n- A notification endpoint for a companion mobile app.\n- Auto-migration of the database on startup.",
+        "builtLabel": "What I built",
+        "stack": "TypeScript, Node.js, MCP, Docker, Postgres.",
+        "outcome": "In progress. The backend is deployed on Railway. The mobile app was still being built when the repo's status board was last updated, on 1 September 2026.",
+        "links": [
+          {
+            "label": "Code",
+            "url": "https://github.com/prabud0401/prabu-life-os"
+          }
+        ]
+      }
     },
     {
       "slug": "jayaconnect",
@@ -190,7 +282,21 @@
       "repo": "https://github.com/prabud0401/JayaConnect-Network",
       "live": null,
       "status": "repo public",
-      "period": null
+      "period": null,
+      "caseStudy": {
+        "problem": "A community restaurant needs reservations, guest orders, inventory and staff handled in one place, with a way for guests to ask questions.",
+        "role": "I created it.",
+        "built": "A community and restaurant management platform.\n- Guest reservations and food ordering, with search and categories.\n- Staff and admin dashboards to manage orders, reservations, menu items, customers, staff and feedback.\n- A chatbot for guest queries, such as tracking an order or adding to one, served by a FastAPI service.",
+        "builtLabel": "What I built",
+        "stack": "React, FastAPI, MySQL.",
+        "outcome": "The repo is public. It was last updated in April 2024. I have no live site for it.",
+        "links": [
+          {
+            "label": "Code",
+            "url": "https://github.com/prabud0401/JayaConnect-Network"
+          }
+        ]
+      }
     }
   ],
   "experience": [

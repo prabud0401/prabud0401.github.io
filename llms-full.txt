@@ -22,39 +22,185 @@ Trilingual (English/Sinhala/Tamil), mobile-first online store for a Sri Lankan r
 Role: Tech lead and developer. Status: live (v1.0.0 deployed 2 Nov 2026). Stack: Next.js, TypeScript, Cloudflare Workers, Supabase, GitHub Actions.
 Live: https://nexabloom.lk
 Catalogue, cart, cash-on-delivery and bank-transfer checkout, order tracking, admin panel with 2FA and audit log, 1,500+ automated tests. Built with AI coding agents under my direction. MCP server for store management in progress.
+The problem:
+A Sri Lankan retailer needed an online shop. It had to work in English, Sinhala and Tamil. It had to feel right on a phone. And checkout had to match how people pay in Sri Lanka: cash on delivery, or a bank transfer with a payment slip.
+
+My role:
+I am the tech lead and the developer. I owned the plan, the build, the launch and the work after launch. I built it with AI coding agents under my direction. I wrote the backlog, set the rules and reviewed the output.
+
+What I built:
+- A mobile-first shop with its own routes and copy for each of the three languages.
+- Catalogue, cart and checkout, with cash on delivery and bank transfer. For a transfer, the customer uploads a slip so the shop can check it before packing.
+- Order tracking, so a customer can see what happened to an order without calling.
+- An admin panel with two-factor sign-in and an audit log of changes to prices, stock, slips and settings.
+- More than 1,500 automated tests, plus browser tests for both checkout paths.
+- A GitHub Actions pipeline on every push, a nightly encrypted database backup, and a daily maintenance job.
+
+Stack:
+Next.js, TypeScript, Cloudflare Workers, Supabase, GitHub Actions. Tests with Vitest and Playwright.
+
+Where it stands now:
+Version 1.0.0 went live on 2 November 2026. I kept shipping after launch: better product pages on mobile, and Sinhala and Tamil product titles and short descriptions. An MCP server so the owner can manage the store through a connected assistant is in progress.
+
 
 ### SMPL
 AI business operator for UAE micro-businesses: an AI agent that helps run sales and invoicing, with human approval before a sale is recorded.
 Role: Frontend engineer (React), AI Underground builder team. Status: in progress (Week 1 demo 11 Dec 2026). Stack: React, AI/LLM.
+The problem:
+Micro-businesses in the UAE need help with sales and invoicing. An AI agent can help. But a sale is not a chat reply. Once it is recorded, stock moves and an invoice exists. A wrong price or a double action is hard to undo.
+
+My role:
+I am the frontend engineer (React) on the AI Underground builder team. SMPL is a team build. I own the screen the shop owner uses.
+
+What I'm building:
+The rule for SMPL is simple: the agent can prepare a sale, but a person must approve it before it is recorded. My part is making that rule clear on a phone:
+- The owner types what they want in plain language.
+- They see a clear preview, not a surprise.
+- They approve or reject.
+- After a yes, they see proof of what was saved.
+
+The design goal for the pending state is that a double tap or a network retry cannot create two sales.
+
+Stack:
+React, with an AI/LLM agent behind it.
+
+Where it stands now:
+In progress since December 2026. The team is still shaping the first demo. I am not claiming any production use.
+
 
 ### WorkerVoice UAE
 AI agent that helps foreign workers in the UAE understand their legal rights.
 Role: Builder, AI Underground Team 2 (Create AI Agents Championship entry). Status: in progress. Stack: AI agents.
+The problem:
+Foreign workers in the UAE often find it hard to understand their legal rights.
+
+My role:
+I am a builder on AI Underground Team 2. WorkerVoice UAE is a team build and our entry for the Create AI Agents Championship, run with the Dubai Chamber of Digital Economy.
+
+Stack:
+AI agents.
+
+Where it stands now:
+In progress since December 2026. The submission window runs into early January 2027.
+
 
 ### YUMEE
 Website, social pages and ad-campaign plan for a custom-fit ethnic fashion label.
 Role: Developer and project lead (client project). Status: in progress (planning and build). Stack: Next.js, TypeScript, Tailwind CSS.
+The problem:
+A custom-fit ethnic fashion label needed a website, social pages and an ad-campaign plan.
+
+My role:
+I am the developer and project lead on this client project.
+
+What I'm building:
+I am building the website, the social pages and the ad-campaign plan. The website is a Next.js app styled with Tailwind CSS.
+
+Stack:
+Next.js, TypeScript, Tailwind CSS.
+
+Where it stands now:
+In progress since December 2026. It is in planning and build, so it is not live yet.
+
 
 ### VisionHub
 AI image generation and editing app: text-to-image, prompt enhancer, image-to-prompt, credits and admin panel.
 Role: Creator. Status: live demo. Stack: Next.js, TypeScript, Gemini, Genkit, Firebase.
 Live: https://studio--visionhub-uffkz.us-central1.hosted.app/
 Code: https://github.com/prabud0401/VisionHub
+The problem:
+Digital artists, designers and hobbyists want AI image tools in one place. They need to generate images, improve prompts and edit results without switching tools.
+
+My role:
+I created it, end to end.
+
+What I built:
+A full-stack app for AI images.
+- Text-to-image generation using Gemini.
+- A prompt enhancer that rewrites a short prompt into a detailed one.
+- Image-to-prompt: upload an image and get a prompt that could recreate it.
+- Editing tools: background removal, and outpainting to new aspect ratios.
+- Sign-in with Google or a username and password, and a private gallery for each user.
+- A credit system. Payments are simulated, not real.
+- An admin panel for users, images and payment approvals, locked behind a secret code.
+
+Stack:
+Next.js, TypeScript, Tailwind CSS, Gemini and Genkit, Firebase (Authentication, Firestore, Storage), Firebase App Hosting.
+
+Where it stands now:
+A live demo is running. The repo was last updated in August 2025.
+
 
 ### Pulse
 Full-stack TypeScript monorepo with web, mobile and API apps sharing core, auth and UI packages.
 Role: Creator. Status: repo public. Stack: Next.js, Expo, Express, Drizzle, Docker.
 Code: https://github.com/prabud0401/pulse
+The problem:
+Pulse is meant to be one place for professional and personal life. That needs web, mobile and API apps that share the same core logic, auth and UI.
+
+My role:
+I created it.
+
+What I built:
+A TypeScript monorepo, started in September 2026.
+- A Next.js web app and an Expo mobile app.
+- An Express API server.
+- Shared packages for core logic, the database (Drizzle ORM), auth, UI and config.
+- Docker for local databases, and a Turborepo and pnpm workspace to run it all.
+
+Stack:
+Next.js, Expo, Express, Drizzle, Docker, TypeScript.
+
+Where it stands now:
+The repo is public under the AGPL-3.0 licence, and was last updated in September 2026. It is a foundation, not a launched product. There is no live site.
+
 
 ### prabu-life-os
 Personal finance MCP server and REST API that syncs Gmail and Outlook into Notion.
 Role: Creator. Status: in progress. Stack: TypeScript, Node.js, MCP, Docker.
 Code: https://github.com/prabud0401/prabu-life-os
+The problem:
+Finance activity arrives by email, SMS and bank statements, across Gmail and Outlook. This tool pulls it into one place that an AI assistant can work with.
+
+My role:
+I created it. It is a personal tool, built with AI coding agents under my direction.
+
+What I built:
+An MCP server and REST API that syncs finance emails from Gmail and Outlook into Notion.
+- An MCP endpoint so assistants can call it as tools.
+- A finance ledger in Postgres, filled from emails, SMS and bank-statement PDFs.
+- A notification endpoint for a companion mobile app.
+- Auto-migration of the database on startup.
+
+Stack:
+TypeScript, Node.js, MCP, Docker, Postgres.
+
+Where it stands now:
+In progress. The backend is deployed on Railway. The mobile app was still being built when the repo's status board was last updated, on 1 September 2026.
+
 
 ### JayaConnect
 Community and restaurant management platform: reservations, guest orders, inventory, staff/admin dashboards and a guest-query chatbot.
 Role: Creator. Status: repo public. Stack: React, FastAPI, MySQL.
 Code: https://github.com/prabud0401/JayaConnect-Network
+The problem:
+A community restaurant needs reservations, guest orders, inventory and staff handled in one place, with a way for guests to ask questions.
+
+My role:
+I created it.
+
+What I built:
+A community and restaurant management platform.
+- Guest reservations and food ordering, with search and categories.
+- Staff and admin dashboards to manage orders, reservations, menu items, customers, staff and feedback.
+- A chatbot for guest queries, such as tracking an order or adding to one, served by a FastAPI service.
+
+Stack:
+React, FastAPI, MySQL.
+
+Where it stands now:
+The repo is public. It was last updated in April 2024. I have no live site for it.
+
 
 ## Experience
 

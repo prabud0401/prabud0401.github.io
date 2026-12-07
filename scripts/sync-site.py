@@ -19,7 +19,7 @@ if len(sys.argv) > 1:
     if os.path.isdir(src_posts):
         os.makedirs(POSTS_DIR, exist_ok=True)
         for name in os.listdir(src_posts):
-            if name.endswith(".md"):
+            if name.endswith(".md") and not name.startswith("devto-"):  # devto-*-body.md are cross-post bodies without front matter
                 with open(os.path.join(src_posts, name), "rb") as fh:
                     data = fh.read()
                 with open(os.path.join(POSTS_DIR, name), "wb") as fh:
@@ -78,7 +78,20 @@ def project_ld(p):
          "author": {"@id": BASE + "/#person"}, "url": BASE + "/projects/" + p["slug"] + "/"}
     if p.get("repo"): d["codeRepository"] = p["repo"]
     if p.get("stack"): d["programmingLanguage"] = p["stack"]
+    cs = p.get("caseStudy")
+    if cs:  # case-study pages: SoftwareSourceCode stays, enriched with CreativeWork properties
+        d["@id"] = BASE + "/projects/" + p["slug"] + "/#project"
+        d["creativeWorkStatus"] = p["status"]
+        if cs.get("problem"): d["abstract"] = " ".join(cs["problem"].split())
+        if p.get("live"): d["sameAs"] = p["live"]
     return d
+
+def case_study_page_ld(p):
+    """WebPage node for a case-study page; its mainEntity is the project's SoftwareSourceCode node."""
+    u = BASE + "/projects/" + p["slug"] + "/"
+    return {"@type": "WebPage", "@id": u + "#webpage", "url": u, "name": p["name"] + " case study",
+            "isPartOf": {"@id": BASE + "/#website"}, "about": {"@id": u + "#project"},
+            "mainEntity": {"@id": u + "#project"}, "inLanguage": "en"}
 
 def ld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
@@ -205,6 +218,50 @@ def project_rows(p, full=False):
     ln = proj_links(p)
     if ln: rows.append(("Links", ln))
     return rows
+
+CS_SECTIONS = [("problem", "The problem"), ("role", "My role"), ("built", None), ("stack", "Stack"), ("outcome", "Where it stands now")]
+
+def cs_text(txt):
+    """Plain text -> HTML. Blank line = new paragraph; a block whose lines all start with '- ' becomes a list."""
+    out = []
+    for blk in str(txt).strip().split("\n\n"):
+        lines = [l.strip() for l in blk.strip().split("\n") if l.strip()]
+        if not lines: continue
+        if all(l.startswith("- ") for l in lines):
+            out.append("<ul>" + "".join(f"<li>{esc(l[2:])}</li>" for l in lines) + "</ul>")
+        else:
+            out.append("<p>" + esc(" ".join(lines)) + "</p>")
+    return "".join(out)
+
+def case_study_html(p):
+    """Renders p['caseStudy'] (keys: problem, role, built, builtLabel, stack, outcome, links[{label,url}]); a missing key is skipped."""
+    cs = p.get("caseStudy")
+    if not cs: return ""
+    h = ""
+    for key, label in CS_SECTIONS:
+        v = cs.get(key)
+        if not v: continue
+        if key == "built": label = cs.get("builtLabel") or "What I built"
+        if isinstance(v, list): v = "\n".join("- " + x for x in v)
+        h += f"<h2>{esc(label)}</h2>{cs_text(v)}"
+    ln = [l for l in cs.get("links", []) if l.get("url")]
+    if ln:
+        h += "<h2>Links</h2><ul>" + "".join(
+            f'<li><a href="{esc(l["url"])}" target="_blank" rel="noopener noreferrer">{esc(l.get("label") or l["url"])}</a></li>' for l in ln) + "</ul>"
+    return f'<article class="prose case-study">{h}</article>'
+
+def case_study_text(p):
+    """Plain-text version for llms-full.txt."""
+    cs = p.get("caseStudy")
+    if not cs: return ""
+    t = ""
+    for key, label in CS_SECTIONS:
+        v = cs.get(key)
+        if not v: continue
+        if key == "built": label = cs.get("builtLabel") or "What I built"
+        if isinstance(v, list): v = "\n".join("- " + x for x in v)
+        t += f"\n{label}:\n{str(v).strip()}\n"
+    return t
 
 def folders():
     P = E["projects"]
@@ -414,9 +471,12 @@ for i, p in enumerate(P, 1):
     body = (f'<section class="page-head"><div class="wrap"><a class="back-link" href="/projects/">← All project files</a>'
             f'<div class="file-label-bar"><span class="file-label-main">File {i:02d} of {len(P):02d}</span><span class="file-label-meta">{esc(p["status"].split(" (")[0])}</span></div>'
             f'<h1 class="page-title">{esc(p["name"])}</h1><p class="page-lead">{esc(p["one_liner"])}</p></div></section>'
-            + wrap(f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}')
+            + (wrap(case_study_html(p)) if p.get("caseStudy") else "")
+            + wrap((head_bar("At a glance", "Project file", f"glance-{p['slug']}") if p.get("caseStudy") else "")
+                   + f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}')
             + contact_box())
-    pages.append(page(f"/projects/{p['slug']}/", p["name"], p["one_liner"], body, G + [project_ld(p)]))
+    graph_ = G + [project_ld(p)] + ([case_study_page_ld(p)] if p.get("caseStudy") else [])
+    pages.append(page(f"/projects/{p['slug']}/", p["name"] + (": case study" if p.get("caseStudy") else ""), p["one_liner"], body, graph_))
 
 # ---------- writing index + posts ----------
 if POSTS:
@@ -535,7 +595,7 @@ short = [f"# {NAME}", "", f"> {E['description_short']}", "", f"{TITLE}. Dubai, U
          "", "## Full data", "", f"- [llms-full.txt]({BASE}/llms-full.txt)", f"- [entity.json]({BASE}/data/entity.json)", ""]
 open(os.path.join(ROOT, "llms.txt"), "w").write("\n".join(short))
 full = [f"# {NAME}", "", f"{TITLE} · Dubai, UAE · Available now · {EMAIL}", "", "## About", "", E["description_long"], "", "## Services", ""] + [f"- {s}" for s in E["services"]]
-full += ["", "## Projects", ""] + [f"### {p['name']}\n{p['one_liner']}\nRole: {p['role']}. Status: {p['status']}. Stack: {', '.join(p['stack'])}." + (f"\nLive: {p['live']}" if p.get('live') else "") + (f"\nCode: {p['repo']}" if p.get('repo') else "") + (f"\n{p['detail']}" if p.get('detail') else "") + "\n" for p in E["projects"]]
+full += ["", "## Projects", ""] + [f"### {p['name']}\n{p['one_liner']}\nRole: {p['role']}. Status: {p['status']}. Stack: {', '.join(p['stack'])}." + (f"\nLive: {p['live']}" if p.get('live') else "") + (f"\nCode: {p['repo']}" if p.get('repo') else "") + (f"\n{p['detail']}" if p.get('detail') else "") + case_study_text(p) + "\n" for p in E["projects"]]
 full += ["## Experience", ""] + [f"- {x['title']}, {x['org']} ({ym(x['start'])} – {ym(x['end'])}, {x['type']}): {x['summary']}" for x in E["experience"]]
 full += ["", "## Skills", "", ", ".join(E["skills"]), "", "## Certifications", ""] + [f"- {c['name']} ({c['code']}), {c['issuer']}: {c['status']}" for c in E["certifications"]]
 full += ["", "## Education", ""] + [f"- {d['degree']}, {d['institution']} ({d['end']})" for d in E["education"]]

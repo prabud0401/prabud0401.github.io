@@ -90,6 +90,121 @@ Python, FastAPI, Django, TypeScript, JavaScript, React, Next.js, Node.js, PHP / 
 - AI Underground: Dubai AI builder community. Member of the AI Venture builder team; assigned to SMPL and WorkerVoice UAE.
 - Create AI Agents Championship: Dubai Chamber of Digital Economy. Registered 3 Nov 2026; WorkerVoice UAE is the team entry. Submission deadline 4 Jan 2027.
 
+## Writing
+
+### How I built NexaBloom, end to end
+2026-12-07
+I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.
+
+I run a small practice called DPautomationSolution. When a Sri Lankan retailer needed an online shop, I did not hand the brief to a team and step back. I owned it: the plan, the build, the launch, and the work that comes after.
+
+The shop had to work in three languages: English, Sinhala and Tamil. It had to feel right on a phone. And checkout had to match how people actually pay in Sri Lanka: cash on delivery, or a bank transfer with a slip, not a payment setup copied from somewhere else.
+
+That shop is [NexaBloom](https://nexabloom.lk). I am the tech lead and the developer. Version 1.0.0 went live on 2 November 2026. I am still improving it.
+
+## Why I built it from scratch
+
+I looked at ready-made store kits first. Most of them assumed a long-running server, or a checkout that does not fit this market, or a single language. Taking one apart and forcing it to fit would have taken longer than starting clean, and it would have left behind a lot of code I did not want to maintain.
+
+So I started a clean project in late October 2026. Next.js and TypeScript for the app. Cloudflare Workers for hosting, so the shop runs at the edge and I can keep the running cost low. Supabase for the database, sign-in, and file storage. GitHub Actions for checks and deploys.
+
+I speak English, Tamil and Sinhala, so the three-language shop was not an afterthought. Each language has its own routes and its own copy. The customer can switch language and keep shopping.
+
+## What the shop does
+
+A customer can browse the catalogue, add items to a cart, and check out. For cash on delivery, the order is placed and the shop can follow it up. For a bank transfer, the customer uploads a payment slip so the shop can check it before packing.
+
+There is order tracking, so someone can look up what happened to their order without calling the shop.
+
+Behind the storefront is an admin panel. The owner and staff sign in, and they must complete two-factor authentication. Changes to prices, stock, slips and settings go into an audit log, so it is clear who changed what.
+
+That is the part I care about as much as the shop window. A store is not finished when the homepage looks nice. It is finished when a real person can take an order, check a payment, and see a trail of what was done.
+
+## How I actually built it
+
+I did not type every line by hand. I directed AI coding agents, with a written backlog and a clear task for each piece of work. I set the rules: new database changes go in new migration files, tests have to cover them, and secrets never go into the repo.
+
+The agents wrote a lot of the code. I decided what to build, in what order, and what “done” meant. I reviewed the work. When something was wrong, I sent it back.
+
+That only works if the safety net is real. NexaBloom has more than 1,500 automated tests. Some are unit tests for things like prices and phone numbers. Some run against a real database engine in memory, so I can trust the order and admin logic. Some cover the daily maintenance jobs. Playwright runs the shop in a browser, including cash-on-delivery and bank-transfer checkout.
+
+Every push also goes through GitHub Actions: lint, typecheck, the test suite, a production-style Worker build, a check that the Worker stays within the size limit, and scans so secrets do not leak into the client bundle or the git history.
+
+There is a nightly encrypted database backup, and a daily job that tidies stale unpaid orders and keeps the project from going idle.
+
+## Launch was not the end
+
+v1.0.0 went live on 2 November 2026, a few days after the repo began. That was possible because the scope was clear and the agents were directed, not left to wander. After launch I kept shipping: better product pages on mobile, Sinhala and Tamil product titles and short descriptions, and the small fixes you only see once real people use the shop.
+
+I also treat growth as part of the same job. A shop that nobody can find is not finished. I planned the SEO, social and ads work around the live site, and I am building an MCP server so the owner can manage the store through a connected assistant, with the same admin sign-in and audit trail. That part is still in progress.
+
+## What I take from this
+
+I like work I can hold from the first question to a live URL. NexaBloom is that kind of project: a real shop, in the languages the customer speaks, with checkout that matches the country, an admin panel that is locked down, and tests I can run before I touch production.
+
+If you want a platform built that way, the live shop is at [nexabloom.lk](https://nexabloom.lk). I write more about the work on my site, [prabud0401.github.io](https://prabud0401.github.io/).
+
+### The AI agent that waits for a yes
+2026-12-07
+In SMPL, an AI agent can draft a sale, but a person has to approve it before anything is recorded. Here is why I am building it that way.
+
+A lot of AI demos let the model do the thing as soon as you type a sentence. That looks impressive in a video. I would not want it near a real shop.
+
+A sale is not a chat reply. Once you record it, stock moves, an invoice exists, and someone expects to be paid. If the model guessed the price, picked the wrong item, or ran the same action twice, you have a mess to undo.
+
+That is why I am building [SMPL](https://prabud0401.github.io/projects/smpl/) around a simple rule: the agent can prepare a sale, but a person has to approve it before the sale is recorded.
+
+## What SMPL is
+
+SMPL is an AI business operator for micro-businesses in the UAE. The agent helps with sales and invoicing. I am the frontend engineer on the builder team at AI Underground, the Dubai community I build with. I work in React. The project is in progress. We are still shaping the first demo.
+
+My part is the screen the shop owner actually uses. They should be able to do this on a phone: talk to the agent, see a clear preview, say yes or no, and then see proof of what was saved.
+
+## The rule I will not break
+
+The agent is allowed to look things up and draft the sale. It is not allowed to write the sale into the books on its own.
+
+In practice that means a short loop:
+
+1. The owner types what they want to do, in plain language.
+2. The agent checks what it can — the item, the customer, whether the numbers add up.
+3. The owner sees a preview, not a surprise.
+4. Only after the owner approves is the sale recorded.
+5. The owner then sees evidence of what happened.
+
+If something is missing, the agent should ask. It should not fill in a price it was never given. If there is not enough stock, it should say so, not push on and hope. Those are not polish items. They are the difference between a helpful assistant and a risky one.
+
+The approve button matters too. If someone taps it twice, or the network retries, that should not create two sales. The action has to be safe to confirm once.
+
+I care about the evidence step as much as the approval. After you say yes, you should be able to see what was recorded. Trust is not only “the model sounds sure.” Trust is a record you can check.
+
+## Why this is the work I want to do
+
+I have spent a lot of the last year building AI systems and the web apps around them, including work I owned from idea to release. The pattern that stays with me is this: the model can draft, retrieve, and suggest. A person should still be the one who commits anything that moves money or creates an official record.
+
+This is also how I think about governance in plain terms. You do not need a long policy document to start. You need a hard stop in the product. No approval, no sale.
+
+The frontend is where that stop becomes real. If the preview is vague, people will approve without reading it. If the pending state is unclear, they will tap again. If the proof never shows up, they will not trust the next one. My job is to make those steps obvious on a small screen.
+
+## The same idea, a different risk
+
+I am also a builder on WorkerVoice UAE, with AI Underground Team 2. It is our entry for the Create AI Agents Championship, run with the Dubai Chamber of Digital Economy. The agent helps foreign workers in the UAE understand their legal rights.
+
+That is a different product. I am not going to pretend we have already built the same approval flow there. We are still in progress, and the submission window runs into early January 2027.
+
+But the standard is the same. When the subject is someone’s rights, a confident wrong answer is worse than a careful one. An agent in that setting should be grounded, clear about what it does not know, and designed so a person stays responsible for what is acted on. Money and rights are both places where “just let the model do it” is the wrong default.
+
+## What I want people to take from this
+
+I like AI agents. I build them. I also want them to wait.
+
+If I am going to put an agent next to a shop owner, or next to someone asking about their rights, the agent can do the looking-up and the drafting. A human should still say yes before the system treats the action as done.
+
+That is the work in front of me on SMPL, and the standard I am carrying into WorkerVoice UAE. When it is further along, I will write about what we actually shipped, not only what we planned.
+
+I am Prabu, an AI Solutions Engineer in Dubai. More of the work is on [prabud0401.github.io](https://prabud0401.github.io/).
+
+
 ## Links
 
 - https://github.com/prabud0401

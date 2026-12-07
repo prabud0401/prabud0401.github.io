@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I built NexaBloom, end to end | Prabudeva Udayasooriyan</title>
+<meta name="description" content="I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.">
+<meta name="author" content="Prabudeva Udayasooriyan">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://prabud0401.github.io/writing/how-i-built-nexabloom/">
+<link rel="alternate" type="application/rss+xml" title="Writing — Prabudeva Udayasooriyan" href="https://prabud0401.github.io/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How I built NexaBloom, end to end | Prabudeva Udayasooriyan">
+<meta property="og:description" content="I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.">
+<meta property="og:url" content="https://prabud0401.github.io/writing/how-i-built-nexabloom/">
+<meta property="og:image" content="https://prabud0401.github.io/assets/og-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prabudeva Udayasooriyan, AI Solutions Engineer · Azure Cloud &amp; Security · Founder">
+<meta property="og:site_name" content="Prabudeva Udayasooriyan">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:author" content="Prabudeva Udayasooriyan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@im_dprabu">
+<meta name="twitter:title" content="How I built NexaBloom, end to end | Prabudeva Udayasooriyan">
+<meta name="twitter:description" content="I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.">
+<meta name="twitter:image" content="https://prabud0401.github.io/assets/og-1200x630.jpg">
+<meta name="twitter:image:alt" content="Prabudeva Udayasooriyan, AI Solutions Engineer · Azure Cloud &amp; Security · Founder">
+<link rel="me" href="https://github.com/prabud0401">
+<link rel="me" href="https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263">
+<link rel="me" href="https://www.linkedin.com/company/dpautomationsolution/">
+<link rel="me" href="https://x.com/im_dprabu">
+<link rel="me" href="https://www.instagram.com/_prabudev_0">
+<link rel="preload" href="/assets/fonts/Newsreader-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script>(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')r.setAttribute('data-theme',s)}catch(e){}})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://prabud0401.github.io/#person", "name": "Prabudeva Udayasooriyan", "alternateName": ["Prabu", "Udayasooriyan Prabudeva", "prabud0401"], "jobTitle": "AI Solutions Engineer · Azure Cloud & Security · Founder", "description": "AI Solutions Engineer in Dubai. I build AI agents, automations and web platforms from idea to release, on Azure with security built in, then grow them with SEO, social and ads.", "url": "https://prabud0401.github.io/", "image": {"@type": "ImageObject", "url": "https://prabud0401.github.io/assets/portrait-4x5.jpg", "contentUrl": "https://prabud0401.github.io/assets/portrait-4x5.jpg", "width": 1000, "height": 1250, "caption": "Portrait of Prabudeva Udayasooriyan"}, "email": "mailto:prabud0401@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "sameAs": ["https://github.com/prabud0401", "https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263", "https://www.linkedin.com/company/dpautomationsolution/", "https://x.com/im_dprabu", "https://www.instagram.com/_prabudev_0"], "knowsAbout": ["AI agents", "LLM applications", "Retrieval-augmented generation (RAG)", "Model Context Protocol (MCP)", "Python automation", "Full-stack web development", "Microsoft Azure", "CI/CD", "Cloud and L2/L3 IT support", "AI governance", "SEO and digital campaigns"], "knowsLanguage": ["English", "Tamil", "Sinhala"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Bedfordshire (via SLIIT)"}, {"@type": "CollegeOrUniversity", "name": "Cardiff Metropolitan University (via ICBT)"}], "worksFor": {"@id": "https://prabud0401.github.io/#org"}, "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": "Microsoft Certified: Azure Fundamentals", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Microsoft"}}, {"@type": "EducationalOccupationalCredential", "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Microsoft"}}, {"@type": "EducationalOccupationalCredential", "name": "Microsoft Certified: Azure AI Fundamentals", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Microsoft"}}, {"@type": "EducationalOccupationalCredential", "name": "Microsoft Certified: Azure Administrator Associate", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Microsoft"}}, {"@type": "EducationalOccupationalCredential", "name": "Microsoft Certified: Identity and Access Administrator Associate", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Microsoft"}}, {"@type": "EducationalOccupationalCredential", "name": "GitHub Actions", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "GitHub"}}, {"@type": "EducationalOccupationalCredential", "name": "CS50: Introduction to Computer Science", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Harvard Online"}}, {"@type": "EducationalOccupationalCredential", "name": "CS50: Understanding Technology", "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": "Harvard Online"}}]}, {"@type": "Organization", "@id": "https://prabud0401.github.io/#org", "name": "DPautomationSolution", "url": "https://www.linkedin.com/company/dpautomationsolution/", "founder": {"@id": "https://prabud0401.github.io/#person"}, "description": "AI, automation and full-stack solutions, end to end."}, {"@type": "WebSite", "@id": "https://prabud0401.github.io/#website", "url": "https://prabud0401.github.io/", "name": "Prabudeva Udayasooriyan", "author": {"@id": "https://prabud0401.github.io/#person"}, "inLanguage": "en"}, {"@type": "BlogPosting", "@id": "https://prabud0401.github.io/writing/how-i-built-nexabloom/#post", "headline": "How I built NexaBloom, end to end", "description": "I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@id": "https://prabud0401.github.io/#person"}, "url": "https://prabud0401.github.io/writing/how-i-built-nexabloom/", "mainEntityOfPage": "https://prabud0401.github.io/writing/how-i-built-nexabloom/", "image": "https://prabud0401.github.io/assets/og-1200x630.jpg", "inLanguage": "en"}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="file-id" href="/">Dossier // Prabudeva Udayasooriyan</a>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
+<nav class="site-nav" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/cv/">CV</a><a href="/now/">Now</a><a href="/hire/">Hire</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><a class="back-link" href="/writing/">← All writing</a><div class="file-label-bar"><span class="file-label-main">Note 01 of 02</span><span class="file-label-meta">7 December 2026</span></div><h1 class="page-title">How I built NexaBloom, end to end</h1><p class="page-lead">I built a live shop in English, Sinhala and Tamil for a Sri Lankan retailer, from the first decision to launch, tests, and the work after go-live.</p></div></section><section class="dossier-section"><div class="wrap"><article class="prose"><p>I run a small practice called DPautomationSolution. When a Sri Lankan retailer needed an online shop, I did not hand the brief to a team and step back. I owned it: the plan, the build, the launch, and the work that comes after.</p>
+<p>The shop had to work in three languages: English, Sinhala and Tamil. It had to feel right on a phone. And checkout had to match how people actually pay in Sri Lanka: cash on delivery, or a bank transfer with a slip, not a payment setup copied from somewhere else.</p>
+<p>That shop is <a href="https://nexabloom.lk">NexaBloom</a>. I am the tech lead and the developer. Version 1.0.0 went live on 2 November 2026. I am still improving it.</p>
+<h2>Why I built it from scratch</h2>
+<p>I looked at ready-made store kits first. Most of them assumed a long-running server, or a checkout that does not fit this market, or a single language. Taking one apart and forcing it to fit would have taken longer than starting clean, and it would have left behind a lot of code I did not want to maintain.</p>
+<p>So I started a clean project in late October 2026. Next.js and TypeScript for the app. Cloudflare Workers for hosting, so the shop runs at the edge and I can keep the running cost low. Supabase for the database, sign-in, and file storage. GitHub Actions for checks and deploys.</p>
+<p>I speak English, Tamil and Sinhala, so the three-language shop was not an afterthought. Each language has its own routes and its own copy. The customer can switch language and keep shopping.</p>
+<h2>What the shop does</h2>
+<p>A customer can browse the catalogue, add items to a cart, and check out. For cash on delivery, the order is placed and the shop can follow it up. For a bank transfer, the customer uploads a payment slip so the shop can check it before packing.</p>
+<p>There is order tracking, so someone can look up what happened to their order without calling the shop.</p>
+<p>Behind the storefront is an admin panel. The owner and staff sign in, and they must complete two-factor authentication. Changes to prices, stock, slips and settings go into an audit log, so it is clear who changed what.</p>
+<p>That is the part I care about as much as the shop window. A store is not finished when the homepage looks nice. It is finished when a real person can take an order, check a payment, and see a trail of what was done.</p>
+<h2>How I actually built it</h2>
+<p>I did not type every line by hand. I directed AI coding agents, with a written backlog and a clear task for each piece of work. I set the rules: new database changes go in new migration files, tests have to cover them, and secrets never go into the repo.</p>
+<p>The agents wrote a lot of the code. I decided what to build, in what order, and what “done” meant. I reviewed the work. When something was wrong, I sent it back.</p>
+<p>That only works if the safety net is real. NexaBloom has more than 1,500 automated tests. Some are unit tests for things like prices and phone numbers. Some run against a real database engine in memory, so I can trust the order and admin logic. Some cover the daily maintenance jobs. Playwright runs the shop in a browser, including cash-on-delivery and bank-transfer checkout.</p>
+<p>Every push also goes through GitHub Actions: lint, typecheck, the test suite, a production-style Worker build, a check that the Worker stays within the size limit, and scans so secrets do not leak into the client bundle or the git history.</p>
+<p>There is a nightly encrypted database backup, and a daily job that tidies stale unpaid orders and keeps the project from going idle.</p>
+<h2>Launch was not the end</h2>
+<p>v1.0.0 went live on 2 November 2026, a few days after the repo began. That was possible because the scope was clear and the agents were directed, not left to wander. After launch I kept shipping: better product pages on mobile, Sinhala and Tamil product titles and short descriptions, and the small fixes you only see once real people use the shop.</p>
+<p>I also treat growth as part of the same job. A shop that nobody can find is not finished. I planned the SEO, social and ads work around the live site, and I am building an MCP server so the owner can manage the store through a connected assistant, with the same admin sign-in and audit trail. That part is still in progress.</p>
+<h2>What I take from this</h2>
+<p>I like work I can hold from the first question to a live URL. NexaBloom is that kind of project: a real shop, in the languages the customer speaks, with checkout that matches the country, an admin panel that is locked down, and tests I can run before I touch production.</p>
+<p>If you want a platform built that way, the live shop is at <a href="https://nexabloom.lk">nexabloom.lk</a>. I write more about the work on my site, <a href="https://prabud0401.github.io/">prabud0401.github.io</a>.</p></article><div class="file-nav"><span></span><a href="/writing/an-ai-agent-that-asks-before-it-acts/">The AI agent that waits for a yes →</a></div></div></section><section class="dossier-section" id="contact" aria-labelledby="contact-heading"><div class="wrap"><div class="section-head"><h2 class="section-title" id="contact-heading">Send me the brief</h2><p class="section-kicker">Contact</p></div><div class="contact-box"><p class="contact-lead">If you have a product to ship on Azure, an AI workflow to build, or a team that needs an engineer who can own the work from build to growth, write or message me directly. I am based in Dubai and available immediately.</p><div class="contact-actions"><a class="btn btn-primary" href="mailto:prabud0401@gmail.com">Email: prabud0401@gmail.com</a><a class="btn" href="https://wa.me/971509698176" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><a class="btn" href="https://github.com/prabud0401" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn" href="https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div></div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+<span>© 2026 Prabudeva Udayasooriyan · Dubai, UAE · <a href="mailto:prabud0401@gmail.com">prabud0401@gmail.com</a></span>
+<span><a href="/press-kit/">Press kit</a> · <a href="/uses/">Uses</a> · <a href="/cv/">CV</a> · Updated 2026-12-07</span>
+</div></footer>
+<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');if(!b)return;function dark(){return r.getAttribute('data-theme')==='dark'}function sync(){var d=dark();b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',d?'true':'false')}sync();b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync()})})();</script>
+<script data-goatcounter="https://prabud0401.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

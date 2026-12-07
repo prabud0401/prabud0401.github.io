@@ -9,10 +9,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "entity.json")
 INTERNAL = ("internal_flags", "open_questions")
 
+POSTS_DIR = os.path.join(ROOT, "data", "posts")
+
 if len(sys.argv) > 1:
     src = json.load(open(sys.argv[1], encoding="utf-8"))
     pub = {k: v for k, v in src.items() if k not in INTERNAL and not k.startswith("provenance")}
     json.dump(pub, open(DATA, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    src_posts = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "posts")
+    if os.path.isdir(src_posts):
+        os.makedirs(POSTS_DIR, exist_ok=True)
+        for name in os.listdir(src_posts):
+            if name.endswith(".md"):
+                with open(os.path.join(src_posts, name), "rb") as fh:
+                    data = fh.read()
+                with open(os.path.join(POSTS_DIR, name), "wb") as fh:
+                    fh.write(data)
 
 E = json.load(open(DATA, encoding="utf-8"))
 BASE = E["url"].rstrip("/")
@@ -72,15 +83,23 @@ def project_ld(p):
 def ld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
-NAV = [("/projects/", "Projects"), ("/cv/", "CV"), ("/now/", "Now"), ("/hire/", "Hire")]
+NAV = [("/projects/", "Projects"), ("/writing/", "Writing"), ("/cv/", "CV"), ("/now/", "Now"), ("/hire/", "Hire")]
 
 THEME_HEAD = """<script>(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')r.setAttribute('data-theme',s)}catch(e){}})();</script>"""
 THEME_FOOT = """<script>(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');if(!b)return;function dark(){return r.getAttribute('data-theme')==='dark'}function sync(){var d=dark();b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',d?'true':'false')}sync();b.addEventListener('click',function(){var n=dark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}sync()})})();</script>"""
 
-def page(path, title, desc, body, graph, robots="index,follow"):
+GOAT = '<script data-goatcounter="https://prabud0401.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+
+def page(path, title, desc, body, graph, robots="index,follow", og_type=None, published=None):
     url = BASE + path
     full = title if title.startswith(NAME) else f"{title} | {NAME}"
+    if og_type is None:
+        og_type = "profile" if path == "/" else "article" if published else "website"
     rel_me = "\n".join(f'<link rel="me" href="{esc(u)}">' for u in E["sameAs"])
+    article = ""
+    if published:
+        article = (f'<meta property="article:published_time" content="{esc(published)}">\n'
+                   f'<meta property="article:author" content="{esc(NAME)}">\n')
     sect = "/" + path.strip("/").split("/")[0] + "/" if path.strip("/") else "/"
     nav = "".join(f'<a href="{h}"' + (' aria-current="page"' if h == sect else "") + f'>{t}</a>' for h, t in NAV)
     out = f"""<!doctype html>
@@ -94,7 +113,8 @@ def page(path, title, desc, body, graph, robots="index,follow"):
 <meta name="robots" content="{robots}">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="{'profile' if path=='/' else 'website'}">
+<link rel="alternate" type="application/rss+xml" title="Writing — {esc(NAME)}" href="{BASE}/feed.xml">
+<meta property="og:type" content="{esc(og_type)}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
@@ -103,7 +123,7 @@ def page(path, title, desc, body, graph, robots="index,follow"):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(OG_ALT)}">
 <meta property="og:site_name" content="{esc(NAME)}">
-<meta name="twitter:card" content="summary_large_image">
+{article}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@im_dprabu">
 <meta name="twitter:title" content="{esc(full)}">
 <meta name="twitter:description" content="{esc(desc)}">
@@ -130,6 +150,7 @@ def page(path, title, desc, body, graph, robots="index,follow"):
 <span><a href="/press-kit/">Press kit</a> · <a href="/uses/">Uses</a> · <a href="/cv/">CV</a> · Updated {esc(E.get('last_updated', TODAY))}</span>
 </div></footer>
 {THEME_FOOT}
+{GOAT}
 </body>
 </html>
 """
@@ -236,9 +257,114 @@ def community_block():
 def number_word(n):
     return {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}.get(n, str(n))
 
+def parse_post(path):
+    raw = open(path, encoding="utf-8").read()
+    if not raw.startswith("---"):
+        raise ValueError("missing front matter: " + path)
+    _, fm, body = raw.split("---", 2)
+    meta = {}
+    for line in fm.strip().splitlines():
+        k, _, v = line.partition(":")
+        k, v = k.strip(), v.strip()
+        if v.startswith("[") and v.endswith("]"):
+            meta[k] = [x.strip().strip("'\"") for x in v[1:-1].split(",") if x.strip()]
+        else:
+            meta[k] = v.strip().strip('"').strip("'")
+    meta["body"] = body.strip("\n")
+    meta["path"] = path
+    return meta
+
+def inline_md(text):
+    out, i = [], 0
+    token = re.compile(r"\[([^\]]+)\]\(([^)]+)\)|\*\*(.+?)\*\*")
+    for m in token.finditer(text):
+        out.append(esc(text[i:m.start()]))
+        if m.group(1) is not None:
+            out.append(f'<a href="{esc(m.group(2), quote=True)}">{esc(m.group(1))}</a>')
+        else:
+            out.append(f"<strong>{esc(m.group(3))}</strong>")
+        i = m.end()
+    out.append(esc(text[i:]))
+    return "".join(out)
+
+def md_to_html(text):
+    blocks, buf = [], []
+    def flush():
+        if not buf:
+            return
+        lines = buf[:]
+        buf.clear()
+        if lines[0].startswith("## "):
+            blocks.append("<h2>" + inline_md(lines[0][3:].strip()) + "</h2>")
+            rest = lines[1:]
+            if rest:
+                blocks.append("<p>" + inline_md(" ".join(rest)) + "</p>")
+            return
+        if all(re.match(r"\d+\.\s+", ln) for ln in lines):
+            items = "".join("<li>" + inline_md(re.sub(r"^\d+\.\s+", "", ln)) + "</li>" for ln in lines)
+            blocks.append("<ol>" + items + "</ol>")
+            return
+        if all(re.match(r"[-*]\s+", ln) for ln in lines):
+            items = "".join("<li>" + inline_md(re.sub(r"^[-*]\s+", "", ln)) + "</li>" for ln in lines)
+            blocks.append("<ul>" + items + "</ul>")
+            return
+        blocks.append("<p>" + inline_md(" ".join(lines)) + "</p>")
+    for line in text.splitlines():
+        if line.strip() == "":
+            flush()
+        else:
+            buf.append(line)
+    flush()
+    return "\n".join(blocks)
+
+def pretty_date(s):
+    try:
+        return datetime.date.fromisoformat(s).strftime("%-d %B %Y")
+    except Exception:
+        return s
+
+def rfc822(s):
+    d = datetime.date.fromisoformat(s)
+    return d.strftime("%a, %d %b %Y 00:00:00 +0400")
+
+def load_posts():
+    if not os.path.isdir(POSTS_DIR):
+        return []
+    posts = [parse_post(os.path.join(POSTS_DIR, n)) for n in os.listdir(POSTS_DIR) if n.endswith(".md")]
+    posts.sort(key=lambda p: (p.get("date", ""), p.get("title", "")), reverse=True)
+    # same date: keep a stable title order (A–Z) by sorting title ascending within date
+    posts.sort(key=lambda p: p.get("title", ""))
+    posts.sort(key=lambda p: p.get("date", ""), reverse=True)
+    return posts
+
+def post_ld(p):
+    url = BASE + "/writing/" + p["slug"] + "/"
+    return {"@type": "BlogPosting", "@id": url + "#post", "headline": p["title"],
+            "description": p["description"], "datePublished": p["date"], "dateModified": p["date"],
+            "author": {"@id": BASE + "/#person"}, "url": url, "mainEntityOfPage": url,
+            "image": BASE + IMG_OG, "inLanguage": "en"}
+
+def writing_cards(posts):
+    cards = ""
+    for i, p in enumerate(posts, 1):
+        cards += (f'<article class="index-card"><div class="index-card-top"><span>Note {i:02d}</span>'
+                  f'<span>{esc(pretty_date(p["date"]))}</span></div>'
+                  f'<h2><a href="/writing/{p["slug"]}/">{esc(p["title"])}</a></h2>'
+                  f'<p>{esc(p["description"])}</p></article>')
+    return f'<div class="index-grid">{cards}</div>'
+
+def writing_home_list(posts):
+    items = "".join(
+        f'<li><a href="/writing/{p["slug"]}/">{esc(p["title"])}</a> '
+        f'<span class="muted">{esc(pretty_date(p["date"]))}</span><br>{esc(p["description"])}</li>'
+        for p in posts)
+    more = '<p class="panel-more"><a href="/writing/">All writing →</a></p>'
+    return f'<ul class="plain-list">{items}</ul>{more}'
+
 pages = []
 G = [person_ld(), org_ld(), website_ld()]
 P = E["projects"]
+POSTS = load_posts()
 sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", E["description_long"])
 hero_p = [" ".join(sents[:2]), sents[2]] if len(sents) >= 3 else [E["description_long"]]
 
@@ -251,12 +377,20 @@ hero = (f'<section class="hero" id="top" aria-labelledby="hero-name"><div class=
         f'</div>{photo_figure()}</div></div></section>')
 body = hero
 body += wrap(head_bar("Project files", f"01 / {number_word(len(P))} builds", "projects-heading") + folders(), aid="projects", label="projects-heading")
-body += wrap(head_bar("Where I have worked", "02 / Experience", "experience-heading") + ledger(), aid="experience", label="experience-heading")
-body += wrap(head_bar("Exams", "03 / Certifications", "exams-heading") + exam_cards(), aid="exams", label="exams-heading")
-body += wrap(head_bar("What I can take on", "04 / Services", "services-heading") + service_list() + f'<h3 class="sub-heading" style="margin-top:32px">Working stack</h3><p class="stack-text">{esc(", ".join(E["skills"]))}</p>', aid="services", label="services-heading")
-body += wrap(head_bar("Background", "05 / Education and community", "background-heading") +
+n = 2
+if POSTS:
+    body += wrap(head_bar("Writing", f"{n:02d} / Notes", "writing-heading") + writing_home_list(POSTS), aid="writing", label="writing-heading")
+    n += 1
+body += wrap(head_bar("Where I have worked", f"{n:02d} / Experience", "experience-heading") + ledger(), aid="experience", label="experience-heading")
+n += 1
+body += wrap(head_bar("Exams", f"{n:02d} / Certifications", "exams-heading") + exam_cards(), aid="exams", label="exams-heading")
+n += 1
+body += wrap(head_bar("What I can take on", f"{n:02d} / Services", "services-heading") + service_list() + f'<h3 class="sub-heading" style="margin-top:32px">Working stack</h3><p class="stack-text">{esc(", ".join(E["skills"]))}</p>', aid="services", label="services-heading")
+n += 1
+body += wrap(head_bar("Background", f"{n:02d} / Education and community", "background-heading") +
              f'<div class="background-grid"><div><h3 class="sub-heading">Education</h3>{edu_items()}</div><div><h3 class="sub-heading">Community</h3>{community_block()}</div></div>', aid="background", label="background-heading")
-body += contact_box(kicker="06 / Contact")
+n += 1
+body += contact_box(kicker=f"{n:02d} / Contact")
 pp = {"@type": "ProfilePage", "@id": BASE + "/#profilepage", "url": BASE + "/", "mainEntity": {"@id": BASE + "/#person"},
       "isPartOf": {"@id": BASE + "/#website"}, "dateModified": E.get("last_updated", TODAY)}
 pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in P]))
@@ -283,6 +417,31 @@ for i, p in enumerate(P, 1):
             + wrap(f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}')
             + contact_box())
     pages.append(page(f"/projects/{p['slug']}/", p["name"], p["one_liner"], body, G + [project_ld(p)]))
+
+# ---------- writing index + posts ----------
+if POSTS:
+    body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Writing</span>'
+            f'<span class="file-label-meta">{number_word(len(POSTS))} notes</span></div>'
+            f'<h1 class="page-title">Writing</h1>'
+            f'<p class="page-lead">Short notes on how I build and ship work, from real projects.</p></div></section>'
+            + wrap(writing_cards(POSTS)) + contact_box())
+    blog_ld = {"@type": "Blog", "@id": BASE + "/writing/#blog", "name": f"Writing by {NAME}",
+               "url": BASE + "/writing/", "author": {"@id": BASE + "/#person"},
+               "blogPost": [post_ld(p) for p in POSTS]}
+    pages.append(page("/writing/", "Writing", f"Writing by {NAME}: notes on building and shipping work.", body, G + [blog_ld]))
+    for i, p in enumerate(POSTS):
+        prev_ = POSTS[i - 1] if i > 0 else None
+        next_ = POSTS[i + 1] if i + 1 < len(POSTS) else None
+        nav_ = '<div class="file-nav">' + (f'<a href="/writing/{prev_["slug"]}/">← {esc(prev_["title"])}</a>' if prev_ else "<span></span>") +                (f'<a href="/writing/{next_["slug"]}/">{esc(next_["title"])} →</a>' if next_ else "<span></span>") + "</div>"
+        body = (f'<section class="page-head"><div class="wrap"><a class="back-link" href="/writing/">← All writing</a>'
+                f'<div class="file-label-bar"><span class="file-label-main">Note {i+1:02d} of {len(POSTS):02d}</span>'
+                f'<span class="file-label-meta">{esc(pretty_date(p["date"]))}</span></div>'
+                f'<h1 class="page-title">{esc(p["title"])}</h1>'
+                f'<p class="page-lead">{esc(p["description"])}</p></div></section>'
+                + wrap(f'<article class="prose">{md_to_html(p["body"])}</article>{nav_}')
+                + contact_box())
+        pages.append(page(f"/writing/{p['slug']}/", p["title"], p["description"], body,
+                          G + [post_ld(p)], published=p["date"]))
 
 # ---------- cv ----------
 cv_proj = '<ul class="plain-list">' + "".join(f'<li><strong>{esc(p["name"])}</strong> ({esc(p["role"])}): {esc(p["one_liner"])}</li>' for p in P) + "</ul>"
@@ -346,6 +505,30 @@ open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding
 open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(ROOT, ".nojekyll"), "w").write("")
 
+# RSS
+if POSTS:
+    items = []
+    for p in POSTS:
+        link = BASE + "/writing/" + p["slug"] + "/"
+        items.append("    <item>\n"
+                     f"      <title>{esc(p['title'])}</title>\n"
+                     f"      <link>{link}</link>\n"
+                     f"      <guid isPermaLink=\"true\">{link}</guid>\n"
+                     f"      <pubDate>{rfc822(p['date'])}</pubDate>\n"
+                     f"      <description>{esc(p['description'])}</description>\n"
+                     "    </item>")
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+            "  <channel>\n"
+            f"    <title>Writing — {esc(NAME)}</title>\n"
+            f"    <link>{BASE}/writing/</link>\n"
+            f"    <description>Writing by {esc(NAME)}.</description>\n"
+            "    <language>en</language>\n"
+            f'    <atom:link href="{BASE}/feed.xml" rel="self" type="application/rss+xml"/>\n'
+            + "\n".join(items) + "\n"
+            "  </channel>\n</rss>\n")
+    open(os.path.join(ROOT, "feed.xml"), "w", encoding="utf-8").write(feed)
+
 # llms.txt / llms-full.txt
 short = [f"# {NAME}", "", f"> {E['description_short']}", "", f"{TITLE}. Dubai, UAE. Available now. Contact: {EMAIL}", "",
          "## Pages", ""] + [f"- [{p.strip('/') or 'Home'}]({BASE}{p})" for p in pages] + ["", "## Profiles", ""] + [f"- {u}" for u in E["sameAs"]] + [
@@ -357,6 +540,9 @@ full += ["## Experience", ""] + [f"- {x['title']}, {x['org']} ({ym(x['start'])} 
 full += ["", "## Skills", "", ", ".join(E["skills"]), "", "## Certifications", ""] + [f"- {c['name']} ({c['code']}), {c['issuer']}: {c['status']}" for c in E["certifications"]]
 full += ["", "## Education", ""] + [f"- {d['degree']}, {d['institution']} ({d['end']})" for d in E["education"]]
 full += ["", "## Community", ""] + [f"- {c['name']}: {c['detail']}" for c in E["community"]]
+if POSTS:
+    full += ["", "## Writing", ""] + [
+        f"### {p['title']}\n{p['date']}\n{p['description']}\n\n{p['body']}\n" for p in POSTS]
 full += ["", "## Links", ""] + [f"- {u}" for u in E["sameAs"]] + [""]
 open(os.path.join(ROOT, "llms-full.txt"), "w").write("\n".join(full))
 

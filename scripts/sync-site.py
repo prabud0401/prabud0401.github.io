@@ -193,10 +193,19 @@ def contact_btns(primary_label=None):
             f'<a class="btn" href="{esc(LINKS["github"])}" target="_blank" rel="noopener noreferrer">GitHub</a>'
             f'<a class="btn" href="{esc(LINKS["linkedin"])}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>')
 
+def refs_line():
+    """One short references line from E['references'] ([{name, role, organization}]); no testimonial/Review markup."""
+    items = []
+    for r in E.get("references", []):
+        if r.get("name"): items.append(", ".join(x for x in (r.get("name"), r.get("role"), r.get("organization")) if x))
+        elif r.get("organization"): items.append(f"{r['organization']} client")
+    if not items: return ""
+    return f'<p class="references-line"><strong>References:</strong> {esc(" · ".join(items))}. Contact details on request.</p>'
+
 def contact_box(title="Send me the brief", kicker="Contact", lead=None):
     lead = lead or ("If you have a product to ship on Azure, an AI workflow to build, or a team that needs an engineer who can own the work "
                     "from build to growth, write or message me directly. I am based in Dubai and available immediately.")
-    return wrap(head_bar(title, kicker, "contact-heading") + f'<div class="contact-box"><p class="contact-lead">{esc(lead)}</p>{contact_btns("Email: " + EMAIL)}</div>',
+    return wrap(head_bar(title, kicker, "contact-heading") + f'<div class="contact-box"><p class="contact-lead">{esc(lead)}</p>{contact_btns("Email: " + EMAIL)}{refs_line()}</div>',
                 aid="contact", label="contact-heading")
 
 def proj_links(p, cls="dossier-links"):
@@ -514,6 +523,8 @@ body = (f'<section class="page-head"><div class="wrap"><div class="file-label-ba
         + wrap(head_bar("Skills", "04", "cv-skills") + f'<p class="stack-text">{esc(", ".join(E["skills"]))}</p>')
         + wrap(head_bar("Certifications", "05", "cv-cert") + cert_table())
         + wrap(head_bar("Education", "06", "cv-edu") + edu_items() + f'<h3 class="sub-heading" style="margin-top:28px">Languages</h3><p>{esc(", ".join(E.get("knowsLanguage", [])))}</p>'))
+if refs_line():
+    body += wrap(head_bar("References", "07", "cv-refs") + f'<div class="prose">{refs_line()}</div>')
 pages.append(page("/cv/", "CV", f"CV of {NAME}, {TITLE} in Dubai.", body, G))
 
 # ---------- hire ----------

@@ -991,3 +991,6 @@ html.js .theme-toggle { display: inline-flex; }
   .folder-panels, .contact-box, .file-photo-figure { box-shadow: none; }
   a { color: #000; text-decoration: none; }
 }
+
+.references-line { margin: 18px 0 0; font-size: 0.9375rem; color: var(--ink-muted); }
+.references-line strong { color: var(--ink); font-weight: 600; }

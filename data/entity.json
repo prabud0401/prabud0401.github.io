@@ -497,5 +497,27 @@
       "show_number_as_text": false
     }
   },
-  "last_updated": "2026-12-07"
+  "last_updated": "2026-12-07",
+  "references": [
+    {
+      "name": "Bharath R. Bangalore",
+      "role": "Founder",
+      "organization": "BlueOceanSP"
+    },
+    {
+      "name": "Thejan Bathiya",
+      "role": "Managing Director",
+      "organization": "JAAN Network"
+    },
+    {
+      "name": "Niro S.",
+      "role": "Owner",
+      "organization": "NexaBloom"
+    },
+    {
+      "name": null,
+      "role": "client",
+      "organization": "YUMEE (Dubai fashion label)"
+    }
+  ]
 }

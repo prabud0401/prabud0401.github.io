@@ -1,0 +1,36 @@
+# Prabudeva Udayasooriyan
+
+> AI automation and full-stack engineer in Dubai. I build LLM apps, AI agents and web platforms end to end, and run them in production on Azure.
+
+AI Automation & Full-Stack Engineer. Dubai, UAE. Available now. Contact: prabud0401@gmail.com
+
+## Pages
+
+- [Home](https://prabud0401.github.io/)
+- [projects](https://prabud0401.github.io/projects/)
+- [projects/nexabloom](https://prabud0401.github.io/projects/nexabloom/)
+- [projects/smpl](https://prabud0401.github.io/projects/smpl/)
+- [projects/workervoice-uae](https://prabud0401.github.io/projects/workervoice-uae/)
+- [projects/yumee](https://prabud0401.github.io/projects/yumee/)
+- [projects/visionhub](https://prabud0401.github.io/projects/visionhub/)
+- [projects/pulse](https://prabud0401.github.io/projects/pulse/)
+- [projects/prabu-life-os](https://prabud0401.github.io/projects/prabu-life-os/)
+- [projects/jayaconnect](https://prabud0401.github.io/projects/jayaconnect/)
+- [cv](https://prabud0401.github.io/cv/)
+- [hire](https://prabud0401.github.io/hire/)
+- [now](https://prabud0401.github.io/now/)
+- [uses](https://prabud0401.github.io/uses/)
+- [press-kit](https://prabud0401.github.io/press-kit/)
+
+## Profiles
+
+- https://github.com/prabud0401
+- https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263
+- https://www.linkedin.com/company/dpautomationsolution/
+- https://x.com/im_dprabu
+- https://www.instagram.com/_prabudev_0
+
+## Full data
+
+- [llms-full.txt](https://prabud0401.github.io/llms-full.txt)
+- [entity.json](https://prabud0401.github.io/data/entity.json)

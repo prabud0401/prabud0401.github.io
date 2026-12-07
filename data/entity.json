@@ -1,0 +1,394 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Prabudeva Udayasooriyan",
+  "alternateName": [
+    "Prabu",
+    "Udayasooriyan Prabudeva",
+    "prabud0401"
+  ],
+  "jobTitle": "AI Automation & Full-Stack Engineer",
+  "headline": "AI Automation & Full-Stack Engineer | Azure | Dubai, UAE",
+  "description_short": "AI automation and full-stack engineer in Dubai. I build LLM apps, AI agents and web platforms end to end, and run them in production on Azure.",
+  "description_long": "I'm Prabu, an engineer based in Dubai with about five years of IT and software experience. I own systems from planning and design through CI/CD deployment, monitoring and maintenance. At BlueOceanSP (Apr 2025 to Oct 2026) I built and ran an AI product end to end on Azure, worked on hotel-group projects for Highgate, Hilton and Viceroy with AI document extraction and web automations, and handled L2 support with L3 escalation. Through my own company, DPautomationSolution, I deliver AI, automation and full-stack solutions, including the NexaBloom e-commerce platform. I'm currently building with the AI Underground community (SMPL, WorkerVoice UAE) and working on a fashion-label website for a client. I hold a BSc (Hons) Computer Science and Microsoft certifications in Azure, security and AI. Available immediately.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Dubai",
+    "addressCountry": "AE"
+  },
+  "url": "https://prabud0401.github.io/",
+  "sameAs": [
+    "https://github.com/prabud0401",
+    "https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263",
+    "https://www.linkedin.com/company/dpautomationsolution/",
+    "https://x.com/im_dprabu",
+    "https://www.instagram.com/_prabudev_0"
+  ],
+  "knowsAbout": [
+    "AI agents",
+    "LLM applications",
+    "Retrieval-augmented generation (RAG)",
+    "Model Context Protocol (MCP)",
+    "Python automation",
+    "Full-stack web development",
+    "Microsoft Azure",
+    "CI/CD",
+    "Cloud and L2/L3 IT support",
+    "AI governance"
+  ],
+  "knowsLanguage": [
+    "English",
+    "Tamil",
+    "Sinhala"
+  ],
+  "alumniOf": [
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "University of Bedfordshire (via SLIIT)"
+    },
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "Cardiff Metropolitan University (via ICBT)"
+    }
+  ],
+  "worksFor": {
+    "@type": "Organization",
+    "name": "DPautomationSolution",
+    "url": "https://www.linkedin.com/company/dpautomationsolution/"
+  },
+  "hasCredential": [
+    "AZ-900",
+    "SC-900",
+    "AI-901",
+    "AZ-104",
+    "SC-300",
+    "GH-200"
+  ],
+  "availability": "Available immediately",
+  "projects": [
+    {
+      "slug": "nexabloom",
+      "name": "NexaBloom",
+      "one_liner": "Trilingual (English/Sinhala/Tamil), mobile-first online store for a Sri Lankan retail client.",
+      "role": "Tech lead and developer",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Cloudflare Workers",
+        "Supabase",
+        "GitHub Actions"
+      ],
+      "repo": null,
+      "live": "https://nexabloom.lk",
+      "status": "live (v1.0.0 deployed 2 Nov 2026)",
+      "period": "Oct 2026 - present",
+      "detail": "Catalogue, cart, cash-on-delivery and bank-transfer checkout, order tracking, admin panel with 2FA and audit log, 1,500+ automated tests. Built with AI coding agents under my direction. MCP server for store management in progress."
+    },
+    {
+      "slug": "smpl",
+      "name": "SMPL",
+      "one_liner": "AI business operator for UAE micro-businesses: an AI agent that helps run sales and invoicing, with human approval before a sale is recorded.",
+      "role": "Frontend engineer (React), AI Underground builder team",
+      "stack": [
+        "React",
+        "AI/LLM"
+      ],
+      "repo": null,
+      "live": null,
+      "status": "in progress (Week 1 demo 11 Dec 2026)",
+      "period": "Dec 2026 - present"
+    },
+    {
+      "slug": "workervoice-uae",
+      "name": "WorkerVoice UAE",
+      "one_liner": "AI agent that helps foreign workers in the UAE understand their legal rights.",
+      "role": "Builder, AI Underground Team 2 (Create AI Agents Championship entry)",
+      "stack": [
+        "AI agents"
+      ],
+      "repo": null,
+      "live": null,
+      "status": "in progress",
+      "period": "Dec 2026 - present"
+    },
+    {
+      "slug": "yumee",
+      "name": "YUMEE",
+      "one_liner": "Website, social pages and ad-campaign plan for a custom-fit ethnic fashion label.",
+      "role": "Developer and project lead (client project)",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "repo": null,
+      "live": null,
+      "status": "in progress (planning and build)",
+      "period": "Dec 2026 - present"
+    },
+    {
+      "slug": "visionhub",
+      "name": "VisionHub",
+      "one_liner": "AI image generation and editing app: text-to-image, prompt enhancer, image-to-prompt, credits and admin panel.",
+      "role": "Creator",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Gemini",
+        "Genkit",
+        "Firebase"
+      ],
+      "repo": "https://github.com/prabud0401/VisionHub",
+      "live": "https://studio--visionhub-uffkz.us-central1.hosted.app/",
+      "status": "live demo",
+      "period": null
+    },
+    {
+      "slug": "pulse",
+      "name": "Pulse",
+      "one_liner": "Full-stack TypeScript monorepo with web, mobile and API apps sharing core, auth and UI packages.",
+      "role": "Creator",
+      "stack": [
+        "Next.js",
+        "Expo",
+        "Express",
+        "Drizzle",
+        "Docker"
+      ],
+      "repo": "https://github.com/prabud0401/pulse",
+      "live": null,
+      "status": "repo public",
+      "period": null
+    },
+    {
+      "slug": "prabu-life-os",
+      "name": "prabu-life-os",
+      "one_liner": "Personal finance MCP server and REST API that syncs Gmail and Outlook into Notion.",
+      "role": "Creator",
+      "stack": [
+        "TypeScript",
+        "Node.js",
+        "MCP",
+        "Docker"
+      ],
+      "repo": "https://github.com/prabud0401/prabu-life-os",
+      "live": null,
+      "status": "in progress",
+      "period": null
+    },
+    {
+      "slug": "jayaconnect",
+      "name": "JayaConnect",
+      "one_liner": "Community and restaurant management platform: reservations, guest orders, inventory, staff/admin dashboards and a guest-query chatbot.",
+      "role": "Creator",
+      "stack": [
+        "React",
+        "FastAPI",
+        "MySQL"
+      ],
+      "repo": "https://github.com/prabud0401/JayaConnect-Network",
+      "live": null,
+      "status": "repo public",
+      "period": null
+    }
+  ],
+  "experience": [
+    {
+      "title": "Founder & Lead Engineer",
+      "org": "DPautomationSolution",
+      "type": "Self-employed",
+      "start": "2021-11",
+      "end": null,
+      "summary": "AI, automation and full-stack solutions delivered end to end, including NexaBloom and in-house AI agent and workflow builds."
+    },
+    {
+      "title": "AI Automation, Support and Experience Engineer",
+      "org": "BlueOceanSP",
+      "type": "Remote (U.S.-Based)",
+      "start": "2025-04",
+      "end": "2026-10",
+      "summary": "Built and ran an AI product end to end on Azure (Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage, Azure DevOps pipelines). Worked on one multi-org, multi-region hotel-group system for Highgate, Hilton and Viceroy, with AI document extraction and web automations, all in Azure. Python automations and WhatsApp Business API integrations, Power BI reports, Microsoft 365 / Entra ID / Intune administration. L2 support with L3 escalation under ITIL: 15+ tickets and around 100 calls a day.",
+      "clients": [
+        "Highgate",
+        "Hilton",
+        "Viceroy"
+      ]
+    },
+    {
+      "title": "Junior Software Engineer",
+      "org": "JAAN Network Pvt. Ltd.",
+      "type": "Colombo, Sri Lanka",
+      "start": "2023-05",
+      "end": "2025-04",
+      "summary": "Features for a large-scale cloud video streaming platform in Laravel (PHP): REST APIs for high-volume traffic, Cloudflare Workers edge logic, Agile Scrum."
+    }
+  ],
+  "services": [
+    "AI agents and LLM apps (RAG, tool calling, MCP servers)",
+    "Business workflow automation (Python, WhatsApp Business API)",
+    "Full-stack web and e-commerce (Next.js, React, FastAPI)",
+    "Azure cloud setup, CI/CD and Microsoft 365 support",
+    "AI governance basics (policy, operating model, RACI)",
+    "Social media and Google Ads campaign setup"
+  ],
+  "skills": [
+    "Python",
+    "FastAPI",
+    "Django",
+    "TypeScript",
+    "JavaScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "PHP / Laravel",
+    "SQL",
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "Supabase",
+    "Cloudflare Workers",
+    "Docker",
+    "Kubernetes",
+    "GitHub Actions",
+    "Azure DevOps",
+    "Azure OpenAI",
+    "Azure Document Intelligence",
+    "Azure App Service / Functions",
+    "LLM APIs (OpenAI, Gemini, Claude)",
+    "RAG",
+    "LangGraph",
+    "CrewAI",
+    "AutoGen",
+    "MCP",
+    "Dify",
+    "Power BI",
+    "WhatsApp Business API",
+    "Microsoft 365",
+    "Entra ID",
+    "Intune",
+    "Active Directory",
+    "Windows and Linux servers",
+    "ITIL",
+    "Prometheus",
+    "Grafana"
+  ],
+  "certifications": [
+    {
+      "code": "AZ-900",
+      "name": "Microsoft Certified: Azure Fundamentals",
+      "issuer": "Microsoft",
+      "status": "Completed",
+      "date": "2026-11"
+    },
+    {
+      "code": "SC-900",
+      "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals",
+      "issuer": "Microsoft",
+      "status": "Completed",
+      "date": "2026-11"
+    },
+    {
+      "code": "AI-901",
+      "name": "Microsoft Certified: Azure AI Fundamentals",
+      "issuer": "Microsoft",
+      "status": "Completed",
+      "date": "2026-11"
+    },
+    {
+      "code": "AZ-104",
+      "name": "Microsoft Certified: Azure Administrator Associate",
+      "issuer": "Microsoft",
+      "status": "Completed",
+      "date": null
+    },
+    {
+      "code": "SC-300",
+      "name": "Microsoft Certified: Identity and Access Administrator Associate",
+      "issuer": "Microsoft",
+      "status": "Completed",
+      "date": null
+    },
+    {
+      "code": "GH-200",
+      "name": "GitHub Actions",
+      "issuer": "GitHub",
+      "status": "Completed",
+      "date": null
+    },
+    {
+      "code": "SC-200",
+      "name": "Microsoft Security Operations Analyst",
+      "issuer": "Microsoft",
+      "status": "In progress",
+      "date": null
+    },
+    {
+      "code": "AZ-700",
+      "name": "Designing and Implementing Microsoft Azure Networking Solutions",
+      "issuer": "Microsoft",
+      "status": "In progress",
+      "date": null
+    },
+    {
+      "code": "CS50",
+      "name": "CS50: Introduction to Computer Science",
+      "issuer": "Harvard Online",
+      "status": "Completed",
+      "date": "2023-02"
+    },
+    {
+      "code": "CS50 Understanding Technology",
+      "name": "CS50: Understanding Technology",
+      "issuer": "Harvard Online",
+      "status": "Completed",
+      "date": "2023-02"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc (Hons) Computer Science (UAE MoFA attested)",
+      "institution": "University of Bedfordshire, UK (via SLIIT, Sri Lanka)",
+      "start": "2022-08",
+      "end": "2025-10"
+    },
+    {
+      "degree": "HND in Computing & Software",
+      "institution": "Cardiff Metropolitan University, UK (via ICBT, Sri Lanka)",
+      "start": null,
+      "end": "2024-07"
+    },
+    {
+      "degree": "Diploma in English",
+      "institution": "ICBT Campus, Colombo",
+      "start": null,
+      "end": "2023"
+    }
+  ],
+  "community": [
+    {
+      "name": "AI Underground",
+      "detail": "Dubai AI builder community. Member of the AI Venture builder team; assigned to SMPL and WorkerVoice UAE."
+    },
+    {
+      "name": "Create AI Agents Championship",
+      "detail": "Dubai Chamber of Digital Economy. Registered 3 Nov 2026; WorkerVoice UAE is the team entry. Submission deadline 4 Jan 2027."
+    }
+  ],
+  "links": {
+    "github": "https://github.com/prabud0401",
+    "linkedin": "https://www.linkedin.com/in/prabudeva-udayasooriyan-1484b7263",
+    "company_linkedin": "https://www.linkedin.com/company/dpautomationsolution/",
+    "x": "https://x.com/im_dprabu",
+    "nexabloom": "https://nexabloom.lk",
+    "website": "https://prabud0401.github.io/"
+  },
+  "contact": {
+    "email": "prabud0401@gmail.com",
+    "whatsapp_button": {
+      "label": "Chat on WhatsApp",
+      "url": "https://wa.me/971509698176",
+      "show_number_as_text": false
+    }
+  },
+  "last_updated": "2026-12-07"
+}

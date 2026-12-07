@@ -1,0 +1,33 @@
+:root{--bg:#fff;--fg:#111;--muted:#555;--card:#f4f5f7;--line:#e2e4e8;--accent:#2563eb;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9aa4b2;--card:#161b22;--line:#30363d;--accent:#58a6ff;--ok:#3fb950}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 1rem}
+header.top{border-bottom:1px solid var(--line)}
+header.top nav{display:flex;flex-wrap:wrap;gap:.9rem;padding:.8rem 0;font-size:.95rem}
+header.top nav a{text-decoration:none;color:var(--fg)}
+header.top nav a.home{font-weight:700;margin-right:auto}
+.hero{padding:2.5rem 0 1.5rem}
+.hero h1{font-size:2.2rem;line-height:1.2;margin:.2rem 0}
+.title{font-size:1.15rem;color:var(--muted);margin:.2rem 0 .8rem}
+.badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.85rem;border:1px solid var(--ok);color:var(--ok)}
+.loc{color:var(--muted);margin-left:.5rem;font-size:.9rem}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.btn{display:inline-block;padding:.6rem 1rem;border-radius:8px;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+section{padding:1.2rem 0;border-top:1px solid var(--line)}
+h2{font-size:1.3rem;margin:.2rem 0 .8rem}
+.grid{display:grid;gap:.8rem;grid-template-columns:1fr}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:2.8rem}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:0 0 .3rem;font-size:1.05rem}
+.muted{color:var(--muted);font-size:.92rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;padding:0;margin:.4rem 0;list-style:none}
+.tags li{font-size:.8rem;padding:.1rem .5rem;border-radius:6px;border:1px solid var(--line)}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{border-left:2px solid var(--accent);padding:0 0 1rem 1rem;margin-left:.3rem}
+.status{font-size:.8rem;font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 2rem;color:var(--muted);font-size:.9rem}
+@media print{header.top,footer,.btns{display:none}body{background:#fff;color:#000}}

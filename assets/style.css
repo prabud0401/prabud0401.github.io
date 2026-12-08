@@ -994,3 +994,11 @@ html.js .theme-toggle { display: inline-flex; }
 
 .references-line { margin: 18px 0 0; font-size: 0.9375rem; color: var(--ink-muted); }
 .references-line strong { color: var(--ink); font-weight: 600; }
+
+/* Experience: consecutive roles at one organisation with one shared summary (added for the reorg, same fonts/colours) */
+.ledger-org--group { font-family: var(--font-serif); font-size: 1.375rem; font-weight: 500; line-height: 1.25; margin: 0 0 12px; }
+.ledger-subroles { border-left: 2px solid var(--rule-strong); padding-left: 16px; margin: 0 0 16px; }
+.ledger-subrole { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.ledger-subrole + .ledger-subrole { margin-top: 10px; }
+.ledger-subrole .ledger-role { font-size: 1.125rem; margin: 0; }
+.ledger-subperiod { font-family: var(--font-mono); font-size: 0.78125rem; color: var(--ink-muted); white-space: nowrap; }

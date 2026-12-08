@@ -28,6 +28,7 @@ if len(sys.argv) > 1:
 E = json.load(open(DATA, encoding="utf-8"))
 BASE = E["url"].rstrip("/")
 NAME = E["name"]
+SHORT_NAME = (E.get("alternateName") or [NAME])[0]   # "Prabu": nav brand only, so the full name shows once per screen (H1)
 TITLE = E["jobTitle"]
 TODAY = datetime.date.today().isoformat()
 WA = E["contact"]["whatsapp_button"]["url"]          # used only as a link target, never printed
@@ -151,7 +152,7 @@ def page(path, title, desc, body, graph, robots="index,follow", og_type=None, pu
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="file-id" href="/">Dossier // {esc(NAME)}</a>
+<a class="file-id" href="/">Dossier // {esc(SHORT_NAME)}</a>
 <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
 <nav class="site-nav" aria-label="Main">{nav}</nav>
 </div></header>
@@ -184,8 +185,7 @@ def head_bar(title, kicker, hid, h="h2"):
 def photo_figure():
     return (f'<figure class="file-photo-figure"><div class="file-photo-tag"><span>Subject photo</span></div>'
             f'<div class="file-photo-frame"><picture><source srcset="{IMG_PORTRAIT["webp"]}" type="image/webp">'
-            f'<img src="{IMG_PORTRAIT["jpg"]}" alt="{esc(PHOTO_ALT)}" width="{IMG_PORTRAIT["w"]}" height="{IMG_PORTRAIT["h"]}" fetchpriority="high"></picture></div>'
-            f'<figcaption class="file-photo-caption"><strong>{esc(NAME)}</strong>Dubai, UAE</figcaption></figure>')
+            f'<img src="{IMG_PORTRAIT["jpg"]}" alt="{esc(PHOTO_ALT)}" width="{IMG_PORTRAIT["w"]}" height="{IMG_PORTRAIT["h"]}" fetchpriority="high"></picture></div></figure>')
 
 def contact_btns(primary_label=None):
     return (f'<div class="contact-actions"><a class="btn btn-primary" href="mailto:{EMAIL}">{esc(primary_label or "Email me")}</a>'
@@ -286,10 +286,30 @@ def folders():
             f'<div class="dossier-folders">{radios}<div class="folder-tabs">{tabs}</div><div class="folder-panels">{panels}</div></div>')
 
 def ledger():
-    rows = ""
+    """Consecutive roles at the same organisation that share one summary (e.g. the two JAAN Network roles)
+    are grouped: each role keeps its own title and dates, the shared summary is printed once."""
+    groups = []
     for x in E["experience"]:
-        rows += (f'<div class="ledger-row"><div class="ledger-meta"><span class="ledger-period">{ym(x["start"])} – {ym(x["end"])}</span>{esc(x["type"])}</div>'
-                 f'<div><h3 class="ledger-role">{esc(x["title"])}</h3><p class="ledger-org">{esc(x["org"])}</p><p class="ledger-summary">{esc(x["summary"])}</p></div></div>')
+        if groups and groups[-1][0]["org"] == x["org"] and groups[-1][0]["summary"] == x["summary"] and x.get("summary"):
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    rows = ""
+    for g in groups:
+        if len(g) == 1:
+            x = g[0]
+            rows += (f'<div class="ledger-row"><div class="ledger-meta"><span class="ledger-period">{ym(x["start"])} – {ym(x["end"])}</span>{esc(x["type"])}</div>'
+                     f'<div><h3 class="ledger-role">{esc(x["title"])}</h3><p class="ledger-org">{esc(x["org"])}</p><p class="ledger-summary">{esc(x["summary"])}</p></div></div>')
+            continue
+        chrono = sorted(g, key=lambda x: x["start"] or "")
+        span = f'{ym(chrono[0]["start"])} – {ym(chrono[-1]["end"])}'
+        types = list(dict.fromkeys(x["type"] for x in g))
+        roles = "".join(
+            f'<div class="ledger-subrole"><h3 class="ledger-role">{esc(x["title"])}</h3>'
+            f'<span class="ledger-subperiod">{ym(x["start"])} – {ym(x["end"])}</span></div>' for x in g)
+        rows += (f'<div class="ledger-row ledger-row--group"><div class="ledger-meta"><span class="ledger-period">{span}</span>{esc(" · ".join(types))}</div>'
+                 f'<div><p class="ledger-org ledger-org--group">{esc(g[0]["org"])}</p><div class="ledger-subroles">{roles}</div>'
+                 f'<p class="ledger-summary">{esc(g[0]["summary"])}</p></div></div>')
     return f'<div class="ledger">{rows}</div>'
 
 def exam_cards():
@@ -432,31 +452,56 @@ G = [person_ld(), org_ld(), website_ld()]
 P = E["projects"]
 POSTS = load_posts()
 sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", E["description_long"])
-hero_p = [" ".join(sents[:2]), sents[2]] if len(sents) >= 3 else [E["description_long"]]
+AVAIL = E.get("availability", "Available now")
+
+def tidy_bio(sentences, drop_opener=True):
+    """Visible-text trims of description_long (the entity itself is unchanged):
+    - drop the opening "I'm Prabu, an AI Solutions Engineer in Dubai and ..." (name, title and city are already
+      in the H1, the headline and the file line) but keep "founder of ..., with about five years ...";
+    - drop a trailing "Available immediately." when the page already states availability."""
+    out = []
+    for t in sentences:
+        if drop_opener:
+            m = re.match(r"^I'm " + re.escape(SHORT_NAME) + r", an? .*? in Dubai and (founder of .*)$", t)
+            if m:
+                t = m.group(1)[0].upper() + m.group(1)[1:]
+        if t.strip().rstrip(".").lower() == AVAIL.strip().rstrip(".").lower():
+            continue
+        out.append(t)
+    return out
+
+hero_p = tidy_bio(sents[:2]) if len(sents) >= 3 else tidy_bio([E["description_long"]])
+about_p = tidy_bio(sents[2:]) if len(sents) >= 3 else []
 
 # ---------- home ----------
 hero = (f'<section class="hero" id="top" aria-labelledby="hero-name"><div class="wrap"><div class="hero-grid"><div>'
-        f'<div class="file-label-bar"><span class="file-label-main">File: {esc(NAME)}</span><span class="file-label-meta">Dubai, UAE · {esc(E.get("availability", "Available now"))}</span></div>'
+        f'<div class="file-label-bar"><span class="file-label-main">File 01 // Profile</span><span class="file-label-meta">Dubai, UAE · {esc(E.get("availability", "Available now"))}</span></div>'
         f'<h1 class="hero-name" id="hero-name">{esc(NAME)}</h1><p class="hero-headline">{esc(TITLE)}</p>'
         + "".join(f'<p class="hero-copy">{esc(t)}</p>' for t in hero_p) +
         f'<div class="hero-actions"><a class="btn btn-primary" href="#contact">Send me the brief</a><a class="btn" href="#projects">Open project files</a><a class="btn" href="/cv/">View CV</a></div>'
         f'</div>{photo_figure()}</div></div></section>')
+# Home section order: hero, about, services, featured projects (NexaBloom first), experience, skills,
+# certifications, education, community, writing, contact. Services and skills, and education and community,
+# used to share one section each; they are separate sections now so each fact has one clear place.
 body = hero
-body += wrap(head_bar("Project files", f"01 / {number_word(len(P))} builds", "projects-heading") + folders(), aid="projects", label="projects-heading")
-n = 2
-if POSTS:
-    body += wrap(head_bar("Writing", f"{n:02d} / Notes", "writing-heading") + writing_home_list(POSTS), aid="writing", label="writing-heading")
+n = 0
+def nxt():
+    global n
     n += 1
-body += wrap(head_bar("Where I have worked", f"{n:02d} / Experience", "experience-heading") + ledger(), aid="experience", label="experience-heading")
-n += 1
-body += wrap(head_bar("Exams", f"{n:02d} / Certifications", "exams-heading") + exam_cards(), aid="exams", label="exams-heading")
-n += 1
-body += wrap(head_bar("What I can take on", f"{n:02d} / Services", "services-heading") + service_list() + f'<h3 class="sub-heading" style="margin-top:32px">Working stack</h3><p class="stack-text">{esc(", ".join(E["skills"]))}</p>', aid="services", label="services-heading")
-n += 1
-body += wrap(head_bar("Background", f"{n:02d} / Education and community", "background-heading") +
-             f'<div class="background-grid"><div><h3 class="sub-heading">Education</h3>{edu_items()}</div><div><h3 class="sub-heading">Community</h3>{community_block()}</div></div>', aid="background", label="background-heading")
-n += 1
-body += contact_box(kicker=f"{n:02d} / Contact")
+    return f"{n:02d}"
+if about_p:
+    body += wrap(head_bar("About", f"{nxt()} / Bio", "about-heading") + '<div class="prose">' + "".join(f'<p>{esc(t)}</p>' for t in about_p) + "</div>",
+                 aid="about", label="about-heading")
+body += wrap(head_bar("What I can take on", f"{nxt()} / Services", "services-heading") + service_list(), aid="services", label="services-heading")
+body += wrap(head_bar("Project files", f"{nxt()} / {number_word(len(P))} builds", "projects-heading") + folders(), aid="projects", label="projects-heading")
+body += wrap(head_bar("Where I have worked", f"{nxt()} / Experience", "experience-heading") + ledger(), aid="experience", label="experience-heading")
+body += wrap(head_bar("Skills", f"{nxt()} / Working stack", "skills-heading") + f'<p class="stack-text">{esc(", ".join(E["skills"]))}</p>', aid="skills", label="skills-heading")
+body += wrap(head_bar("Exams", f"{nxt()} / Certifications", "exams-heading") + exam_cards(), aid="exams", label="exams-heading")
+body += wrap(head_bar("Education", nxt(), "education-heading") + edu_items(), aid="education", label="education-heading")
+body += wrap(head_bar("Community", nxt(), "community-heading") + community_block(), aid="community", label="community-heading")
+if POSTS:
+    body += wrap(head_bar("Writing", f"{nxt()} / Notes", "writing-heading") + writing_home_list(POSTS), aid="writing", label="writing-heading")
+body += contact_box(kicker=f"{nxt()} / Contact")
 pp = {"@type": "ProfilePage", "@id": BASE + "/#profilepage", "url": BASE + "/", "mainEntity": {"@id": BASE + "/#person"},
       "isPartOf": {"@id": BASE + "/#website"}, "dateModified": (lambda d: d if "T" in d else d + "T09:00:00+04:00")(str(E.get("last_updated", TODAY)))}
 pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in P]))
@@ -478,11 +523,12 @@ for i, p in enumerate(P, 1):
     nav_ = '<div class="file-nav">' + (f'<a href="/projects/{prev_["slug"]}/">← {esc(prev_["name"])}</a>' if prev_ else "<span></span>") + \
            (f'<a href="/projects/{next_["slug"]}/">{esc(next_["name"])} →</a>' if next_ else "<span></span>") + "</div>"
     body = (f'<section class="page-head"><div class="wrap"><a class="back-link" href="/projects/">← All project files</a>'
-            f'<div class="file-label-bar"><span class="file-label-main">File {i:02d} of {len(P):02d}</span><span class="file-label-meta">{esc(p["status"].split(" (")[0])}</span></div>'
+            f'<div class="file-label-bar"><span class="file-label-main">File {i:02d} of {len(P):02d}</span><span class="file-label-meta">{esc(status_line(p) if p.get("caseStudy") else p["status"].split(" (")[0])}</span></div>'
             f'<h1 class="page-title">{esc(p["name"])}</h1><p class="page-lead">{esc(p["one_liner"])}</p></div></section>'
-            + (wrap(case_study_html(p)) if p.get("caseStudy") else "")
-            + wrap((head_bar("At a glance", "Project file", f"glance-{p['slug']}") if p.get("caseStudy") else "")
-                   + f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}')
+            # Case-study pages: the former "At a glance" box repeated My role / Stack / Status / Links from the case study,
+            # so it is dropped there; its only extra facts (full status with date, period) move into the file-label bar above.
+            + (wrap(case_study_html(p) + nav_) if p.get("caseStudy") else
+               wrap(f'<div class="folder-panels" style="display:block">{fields(project_rows(p, True))}</div>{nav_}'))
             + contact_box())
     graph_ = G + [project_ld(p)] + ([case_study_page_ld(p)] if p.get("caseStudy") else [])
     pages.append(page(f"/projects/{p['slug']}/", p["name"] + (": case study" if p.get("caseStudy") else ""), p["one_liner"], body, graph_))
@@ -517,7 +563,7 @@ cv_proj = '<ul class="plain-list">' + "".join(f'<li><strong>{esc(p["name"])}</st
 body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Curriculum vitae</span><span class="file-label-meta">Print this page to save a PDF</span></div>'
         f'<h1 class="page-title">{esc(NAME)}</h1><p class="hero-headline" style="margin-bottom:12px">{esc(TITLE)}</p>'
         f'<p class="cv-top"><span>Dubai, UAE</span><span><a href="mailto:{EMAIL}">{EMAIL}</a></span><span>{esc(E.get("availability", ""))}</span></p></div></section>'
-        + wrap(head_bar("Summary", "01", "cv-sum") + f'<div class="prose"><p>{esc(E["description_long"])}</p></div>')
+        + wrap(head_bar("Summary", "01", "cv-sum") + '<div class="prose"><p>' + esc(" ".join(tidy_bio(sents))) + "</p></div>")
         + wrap(head_bar("Experience", "02", "cv-exp") + ledger())
         + wrap(head_bar("Projects", "03", "cv-proj") + cv_proj)
         + wrap(head_bar("Skills", "04", "cv-skills") + f'<p class="stack-text">{esc(", ".join(E["skills"]))}</p>')
@@ -541,7 +587,7 @@ body = (f'<section class="page-head"><div class="wrap"><div class="file-label-ba
         f'<h1 class="page-title">Now</h1><p class="page-lead">What I am working on at the moment.</p></div></section>'
         + wrap(head_bar("Working on", "Projects", "now-work") + '<ul class="plain-list">' + "".join(f'<li><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a>: {esc(p["one_liner"])} <span class="muted">({esc(p["status"])})</span></li>' for p in cur) + "</ul>")
         + wrap(head_bar("Studying", "Exams in progress", "now-study") + '<ul class="plain-list">' + "".join(f'<li>{esc(c["name"])} ({esc(c["code"])})</li>' for c in ip) + "</ul>")
-        + wrap(head_bar("Open to", "Availability", "now-open") + '<div class="prose"><p>Full-time roles in the UAE and freelance projects. Available now.</p></div>')
+        + wrap(head_bar("Open to", "Availability", "now-open") + '<div class="prose"><p>Full-time roles in the UAE and freelance projects. <a href="/hire/">Hire me →</a></p></div>')
         + contact_box())
 pages.append(page("/now/", "Now", f"What {NAME} is working on now.", body, G))
 

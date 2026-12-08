@@ -31,6 +31,7 @@ NAME = E["name"]
 SHORT_NAME = (E.get("alternateName") or [NAME])[0]   # "Prabu": nav brand only, so the full name shows once per screen (H1)
 TITLE = E["jobTitle"]
 TODAY = datetime.date.today().isoformat()
+PROFILE_DM_TOKEN = "__PROFILE_DATE_MODIFIED__"
 WA = E["contact"]["whatsapp_button"]["url"]          # used only as a link target, never printed
 WA_LABEL = E["contact"]["whatsapp_button"]["label"]
 EMAIL = E["contact"]["email"]
@@ -503,7 +504,7 @@ if POSTS:
     body += wrap(head_bar("Writing", f"{nxt()} / Notes", "writing-heading") + writing_home_list(POSTS), aid="writing", label="writing-heading")
 body += contact_box(kicker=f"{nxt()} / Contact")
 pp = {"@type": "ProfilePage", "@id": BASE + "/#profilepage", "url": BASE + "/", "mainEntity": {"@id": BASE + "/#person"},
-      "isPartOf": {"@id": BASE + "/#website"}, "dateModified": (lambda d: d if "T" in d else d + "T09:00:00+04:00")(str(E.get("last_updated", TODAY)))}
+      "isPartOf": {"@id": BASE + "/#website"}, "dateModified": PROFILE_DM_TOKEN}
 pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in P]))
 
 # ---------- projects index + detail ----------
@@ -617,8 +618,34 @@ page("/404.html", "Page not found", "Page not found.",
      '<h1 class="page-title">Page not found</h1><p class="page-lead">There is no file at this address.</p><p><a class="btn btn-primary" href="/">Go to the home page</a> <a class="btn" href="/projects/">See the project files</a></p></div></section>', G, robots="noindex")
 
 # sitemap, robots
+# Per-page last-change dates. A page whose generated content differs from the committed (HEAD) version gets the
+# build time; an unchanged page keeps the committer date of the last commit that touched its output file.
+# ProfilePage dateModified on the home page is set the same way (token replaced after the comparison).
+import subprocess
+def _git(*a):
+    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True)
+def _out_file(p):
+    return os.path.join(p.strip("/"), "index.html") if p.endswith("/") else p.strip("/")
+def _norm(t):
+    # Ignore the ProfilePage dateModified value itself, so a date-only difference does not count as a content change.
+    t = t.replace(PROFILE_DM_TOKEN, "")
+    return re.sub(r'("@type": "ProfilePage".*?"dateModified": ")[^"]*(")', r"\1\2", t)
+_BUILD_NOW = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=4))).replace(microsecond=0).isoformat()
+def last_change(p):
+    rel = _out_file(p)
+    fp = os.path.join(ROOT, rel)
+    new = open(fp, encoding="utf-8").read()
+    head = _git("show", "HEAD:" + rel)
+    if head.returncode != 0 or _norm(head.stdout) != _norm(new):
+        return _BUILD_NOW
+    d = _git("log", "-1", "--format=%cI", "--", rel).stdout.strip()
+    return d or _BUILD_NOW
+LASTMOD = {p: last_change(p) for p in pages}
+_home = os.path.join(ROOT, "index.html")
+_t = open(_home, encoding="utf-8").read()
+open(_home, "w", encoding="utf-8").write(_t.replace(PROFILE_DM_TOKEN, LASTMOD.get("/", _BUILD_NOW)))
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{E.get('last_updated', TODAY)}</lastmod></url>\n" for p in pages) + "</urlset>\n")
+    + "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{LASTMOD[p]}</lastmod></url>\n" for p in pages) + "</urlset>\n")
 open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(ROOT, ".nojekyll"), "w").write("")
 

@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://prabud0401.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Building an AI product end to end on Azure, and running it</title>
+      <link>https://prabud0401.github.io/writing/building-an-ai-product-end-to-end-on-azure/</link>
+      <guid isPermaLink="true">https://prabud0401.github.io/writing/building-an-ai-product-end-to-end-on-azure/</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0400</pubDate>
+      <description>How I think about the Azure pieces behind an AI product: Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage and Azure DevOps pipelines, plus the support work that shows you where it breaks.</description>
+    </item>
+    <item>
       <title>AI governance that engineers actually follow</title>
       <link>https://prabud0401.github.io/writing/ai-governance-that-engineers-actually-follow/</link>
       <guid isPermaLink="true">https://prabud0401.github.io/writing/ai-governance-that-engineers-actually-follow/</guid>

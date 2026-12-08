@@ -297,11 +297,19 @@
       ]
     },
     {
+      "title": "Full-stack Developer",
+      "org": "JAAN Network Pvt. Ltd.",
+      "type": "Colombo, Sri Lanka",
+      "start": "2024-05",
+      "end": "2025-05",
+      "summary": "Features for a large-scale cloud video streaming platform in Laravel (PHP): REST APIs for high-volume traffic, Cloudflare Workers edge logic, Agile Scrum."
+    },
+    {
       "title": "Junior Software Engineer",
       "org": "JAAN Network Pvt. Ltd.",
       "type": "Colombo, Sri Lanka",
       "start": "2023-05",
-      "end": "2025-04",
+      "end": "2024-04",
       "summary": "Features for a large-scale cloud video streaming platform in Laravel (PHP): REST APIs for high-volume traffic, Cloudflare Workers edge logic, Agile Scrum."
     }
   ],

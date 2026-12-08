@@ -271,35 +271,6 @@
           }
         ]
       }
-    },
-    {
-      "slug": "jayaconnect",
-      "name": "JayaConnect",
-      "one_liner": "Community and restaurant management platform: reservations, guest orders, inventory, staff/admin dashboards and a guest-query chatbot.",
-      "role": "Creator",
-      "stack": [
-        "React",
-        "FastAPI",
-        "MySQL"
-      ],
-      "repo": "https://github.com/prabud0401/JayaConnect-Network",
-      "live": null,
-      "status": "repo public",
-      "period": null,
-      "caseStudy": {
-        "problem": "A community restaurant needs reservations, guest orders, inventory and staff handled in one place, with a way for guests to ask questions.",
-        "role": "I created it.",
-        "built": "A community and restaurant management platform.\n- Guest reservations and food ordering, with search and categories.\n- Staff and admin dashboards to manage orders, reservations, menu items, customers, staff and feedback.\n- A chatbot for guest queries, such as tracking an order or adding to one, served by a FastAPI service.",
-        "builtLabel": "What I built",
-        "stack": "React, FastAPI, MySQL.",
-        "outcome": "The repo is public. It was last updated in April 2024. I have no live site for it.",
-        "links": [
-          {
-            "label": "Code",
-            "url": "https://github.com/prabud0401/JayaConnect-Network"
-          }
-        ]
-      }
     }
   ],
   "experience": [

@@ -15,7 +15,6 @@ AI Solutions Engineer · Azure Cloud & Security · Founder. Dubai, UAE. Availabl
 - [projects/visionhub](https://prabud0401.github.io/projects/visionhub/)
 - [projects/pulse](https://prabud0401.github.io/projects/pulse/)
 - [projects/prabu-life-os](https://prabud0401.github.io/projects/prabu-life-os/)
-- [projects/jayaconnect](https://prabud0401.github.io/projects/jayaconnect/)
 - [writing](https://prabud0401.github.io/writing/)
 - [writing/ai-governance-that-engineers-actually-follow](https://prabud0401.github.io/writing/ai-governance-that-engineers-actually-follow/)
 - [writing/how-i-built-nexabloom](https://prabud0401.github.io/writing/how-i-built-nexabloom/)

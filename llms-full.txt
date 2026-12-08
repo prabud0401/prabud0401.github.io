@@ -179,29 +179,6 @@ Where it stands now:
 In progress. The backend is deployed on Railway. The mobile app was still being built when the repo's status board was last updated, on 1 September 2026.
 
 
-### JayaConnect
-Community and restaurant management platform: reservations, guest orders, inventory, staff/admin dashboards and a guest-query chatbot.
-Role: Creator. Status: repo public. Stack: React, FastAPI, MySQL.
-Code: https://github.com/prabud0401/JayaConnect-Network
-The problem:
-A community restaurant needs reservations, guest orders, inventory and staff handled in one place, with a way for guests to ask questions.
-
-My role:
-I created it.
-
-What I built:
-A community and restaurant management platform.
-- Guest reservations and food ordering, with search and categories.
-- Staff and admin dashboards to manage orders, reservations, menu items, customers, staff and feedback.
-- A chatbot for guest queries, such as tracking an order or adding to one, served by a FastAPI service.
-
-Stack:
-React, FastAPI, MySQL.
-
-Where it stands now:
-The repo is public. It was last updated in April 2024. I have no live site for it.
-
-
 ## Experience
 
 - Founder & Lead Engineer, DPautomationSolution (Nov 2021 – Present, Self-employed): AI, automation and full-stack solutions delivered end to end, including NexaBloom and in-house AI agent and workflow builds.

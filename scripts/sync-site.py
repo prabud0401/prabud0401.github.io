@@ -406,7 +406,7 @@ def load_posts():
 def post_ld(p):
     url = BASE + "/writing/" + p["slug"] + "/"
     return {"@type": "BlogPosting", "@id": url + "#post", "headline": p["title"],
-            "description": p["description"], "datePublished": p["date"], "dateModified": p["date"],
+            "description": p["description"], "datePublished": p["date"] + "T09:00:00+04:00", "dateModified": p["date"] + "T09:00:00+04:00",
             "author": {"@id": BASE + "/#person"}, "url": url, "mainEntityOfPage": url,
             "image": BASE + IMG_OG, "inLanguage": "en"}
 
@@ -458,7 +458,7 @@ body += wrap(head_bar("Background", f"{n:02d} / Education and community", "backg
 n += 1
 body += contact_box(kicker=f"{n:02d} / Contact")
 pp = {"@type": "ProfilePage", "@id": BASE + "/#profilepage", "url": BASE + "/", "mainEntity": {"@id": BASE + "/#person"},
-      "isPartOf": {"@id": BASE + "/#website"}, "dateModified": E.get("last_updated", TODAY)}
+      "isPartOf": {"@id": BASE + "/#website"}, "dateModified": (lambda d: d if "T" in d else d + "T09:00:00+04:00")(str(E.get("last_updated", TODAY)))}
 pages.append(page("/", f"{NAME} | {TITLE}", E["description_short"], body, G + [pp] + [project_ld(p) for p in P]))
 
 # ---------- projects index + detail ----------

@@ -317,7 +317,7 @@
       "type": "Remote (U.S.-Based)",
       "start": "2025-04",
       "end": "2026-10",
-      "summary": "Built and ran an AI product end to end on Azure (Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage, Azure DevOps pipelines). Worked on one multi-org, multi-region hotel-group system for Highgate, Hilton and Viceroy, with AI document extraction and web automations, all in Azure. Python automations and WhatsApp Business API integrations, Power BI reports, Microsoft 365 / Entra ID / Intune administration. L2 support with L3 escalation under ITIL: 15+ tickets and around 100 calls a day.",
+      "summary": "Built and ran an AI product end to end on Azure (Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage, Azure DevOps pipelines). Worked on one multi-org, multi-region hotel-group system for Highgate, Hilton and Viceroy, with AI document extraction and web automations, all in Azure. Python automations and integrations, Power BI reports, Microsoft 365 / Entra ID / Intune administration. L2 support with L3 escalation under ITIL: 15+ tickets and around 100 calls a day.",
       "clients": [
         "Highgate",
         "Hilton",
@@ -335,7 +335,7 @@
   ],
   "services": [
     "AI agents and LLM apps (RAG, tool calling, MCP servers)",
-    "Business workflow automation (Python, WhatsApp Business API)",
+    "Business workflow automation (Python, Power Automate)",
     "Full-stack web and e-commerce (Next.js, React, FastAPI)",
     "Azure cloud setup, CI/CD and Microsoft 365 support",
     "AI governance basics (policy, operating model, RACI)",
@@ -372,7 +372,6 @@
     "MCP",
     "Dify",
     "Power BI",
-    "WhatsApp Business API",
     "Microsoft 365",
     "Entra ID",
     "Intune",

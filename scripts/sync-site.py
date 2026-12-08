@@ -638,8 +638,16 @@ def last_change(p):
     head = _git("show", "HEAD:" + rel)
     if head.returncode != 0 or _norm(head.stdout) != _norm(new):
         return _BUILD_NOW
-    d = _git("log", "-1", "--format=%cI", "--", rel).stdout.strip()
-    return d or _BUILD_NOW
+    # Skip commits that only changed the ProfilePage dateModified value, so dates do not creep forward on every rebuild.
+    for c in _git("log", "--format=%H %cI", "--", rel).stdout.split("\n"):
+        if not c.strip():
+            continue
+        sha, d = c.split(" ", 1)
+        cur = _git("show", f"{sha}:{rel}")
+        par = _git("show", f"{sha}^:{rel}")
+        if cur.returncode != 0 or par.returncode != 0 or _norm(cur.stdout) != _norm(par.stdout):
+            return d
+    return _BUILD_NOW
 LASTMOD = {p: last_change(p) for p in pages}
 _home = os.path.join(ROOT, "index.html")
 _t = open(_home, encoding="utf-8").read()

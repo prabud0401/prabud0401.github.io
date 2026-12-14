@@ -288,14 +288,22 @@
       "title": "AI Automation, Support and Experience Engineer",
       "org": "BlueOceanSP",
       "type": "Remote (U.S.-Based)",
-      "start": "2025-04",
+      "start": "2025-11",
       "end": "2026-10",
-      "summary": "Built and ran an AI product end to end on Azure (Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage, Azure DevOps pipelines). Worked on one multi-org, multi-region hotel-group system for Highgate, Hilton and Viceroy, with AI document extraction and web automations, all in Azure. Python automations and integrations, Power BI reports, Microsoft 365 / Entra ID / Intune administration. L2 support with L3 escalation under ITIL: 15+ tickets and around 100 calls a day. Fully owned a sales-operations automation project for an elevator, escalator and lift services business: LLM document extraction, vendor portal automation, tracking of tickets, invoices, proposals and contracts, KPI dashboards, pattern and compliance analysis, and automated notifications, built mainly with Microsoft Power Automate plus Python on PaaS/SaaS.",
+      "summary": "Built and ran an AI product end to end on Azure (Azure OpenAI, Document Intelligence, App Service and Functions, Blob Storage, Azure DevOps pipelines). Worked on one multi-org, multi-region hotel-group system for Highgate, Hilton and Viceroy, with AI document extraction and web automations, all in Azure. Supported and automated guest-facing and back-office workflows across OPERA PMS, POS, Delphi and reservation systems. Administered Windows/Linux servers, Active Directory, and Microsoft 365 / Entra ID / Intune. Coordinated with SaaS vendors to perform root cause analysis (RCA) and resolve complex infrastructure incidents. L2 support with L3 escalation under ITIL: 15+ tickets and around 100 calls a day. Fully owned a sales-operations automation project for an elevator, escalator and lift services business: LLM document extraction, vendor portal automation, tracking of tickets, invoices, proposals and contracts, KPI dashboards, pattern and compliance analysis, and automated notifications, built mainly with Microsoft Power Automate plus Python on PaaS/SaaS.",
       "clients": [
         "Highgate",
         "Hilton",
         "Viceroy"
       ]
+    },
+    {
+      "title": "Python Developer",
+      "org": "BlueOceanSP",
+      "type": "Remote (U.S.-Based)",
+      "start": "2025-04",
+      "end": "2025-10",
+      "summary": "Built Python automations and integrations for hotel and back-office workflows, including CRM integrations and Power BI reporting data. Automated recurring support fixes and database backups with Python."
     },
     {
       "title": "Full-stack Developer",

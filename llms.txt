@@ -8,10 +8,10 @@ AI Solutions Engineer · Azure Cloud & Security · Founder. Dubai, UAE. Availabl
 
 - [Home](https://prabud0401.github.io/)
 - [projects](https://prabud0401.github.io/projects/)
-- [projects/nexabloom](https://prabud0401.github.io/projects/nexabloom/)
-- [projects/smpl](https://prabud0401.github.io/projects/smpl/)
-- [projects/workervoice-uae](https://prabud0401.github.io/projects/workervoice-uae/)
 - [projects/yumee](https://prabud0401.github.io/projects/yumee/)
+- [projects/nexabloom](https://prabud0401.github.io/projects/nexabloom/)
+- [projects/workervoice-uae](https://prabud0401.github.io/projects/workervoice-uae/)
+- [projects/smpl](https://prabud0401.github.io/projects/smpl/)
 - [projects/visionhub](https://prabud0401.github.io/projects/visionhub/)
 - [projects/pulse](https://prabud0401.github.io/projects/pulse/)
 - [projects/prabu-life-os](https://prabud0401.github.io/projects/prabu-life-os/)

@@ -481,7 +481,7 @@ hero = (f'<section class="hero" id="top" aria-labelledby="hero-name"><div class=
         + "".join(f'<p class="hero-copy">{esc(t)}</p>' for t in hero_p) +
         f'<div class="hero-actions"><a class="btn btn-primary" href="#contact">Send me the brief</a><a class="btn" href="#projects">Open project files</a><a class="btn" href="/cv/">View CV</a></div>'
         f'</div>{photo_figure()}</div></div></section>')
-# Home section order: hero, about, services, featured projects (NexaBloom first), experience, skills,
+# Home section order: hero, about, services, featured projects (YUMEE first, then NexaBloom), experience, skills,
 # certifications, education, community, writing, contact. Services and skills, and education and community,
 # used to share one section each; they are separate sections now so each fact has one clear place.
 body = hero
@@ -512,7 +512,7 @@ cards = ""
 for i, p in enumerate(P, 1):
     cards += (f'<article class="index-card"><div class="index-card-top"><span>File {i:02d}</span><span>{esc(p["status"].split(" (")[0])}</span></div>'
               f'<h2><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a></h2><p>{esc(p["one_liner"])}</p>'
-              f'<p class="muted">{esc(p["role"])}</p><p class="stack-text">{esc(", ".join(p["stack"]))}</p></article>')
+              f'<p class="muted">{esc(p["role"])}</p>' + (f'<p>{esc(p["detail"])}</p>' if p.get("detail") else "") + f'<p class="stack-text">{esc(", ".join(p["stack"]))}</p></article>')
 body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Project files</span><span class="file-label-meta">{number_word(len(P))} builds</span></div>'
         f'<h1 class="page-title">Projects</h1><p class="page-lead">Client work and my own builds, from first sketch to release. Open a file for the brief, my part, the stack and the current status.</p></div></section>'
         + wrap(f'<div class="index-grid">{cards}</div>') + contact_box())
@@ -560,7 +560,13 @@ if POSTS:
                           G + [post_ld(p)], published=p["date"]))
 
 # ---------- cv ----------
-cv_proj = '<ul class="plain-list">' + "".join(f'<li><strong>{esc(p["name"])}</strong> ({esc(p["role"])}): {esc(p["one_liner"])}</li>' for p in P) + "</ul>"
+# CV projects: YUMEE (lead project, 14 Dec 2026) gets its fuller notes; the other projects keep the one-line form.
+def _cv_proj_item(p):
+    txt = p["one_liner"] + (" " + p["detail"] if p["slug"] == "yumee" and p.get("detail") else "")
+    per = f', {esc(p["period"])}' if p["slug"] == "yumee" and p.get("period") else ""
+    live = f' <a href="{esc(p["live"])}">{esc(p["live"].split("//")[-1])}</a>' if p["slug"] == "yumee" and p.get("live") else ""
+    return f'<li><strong>{esc(p["name"])}</strong> ({esc(p["role"])}{per}): {esc(txt)}{live}</li>'
+cv_proj = '<ul class="plain-list">' + "".join(_cv_proj_item(p) for p in P) + "</ul>"
 body = (f'<section class="page-head"><div class="wrap"><div class="file-label-bar"><span class="file-label-main">Curriculum vitae</span><span class="file-label-meta">Print this page to save a PDF</span></div>'
         f'<h1 class="page-title">{esc(NAME)}</h1><p class="hero-headline" style="margin-bottom:12px">{esc(TITLE)}</p>'
         f'<p class="cv-top"><span>Dubai, UAE</span><span><a href="mailto:{EMAIL}">{EMAIL}</a></span><span>{esc(E.get("availability", ""))}</span></p></div></section>'
@@ -608,7 +614,11 @@ body = (f'<section class="page-head"><div class="wrap"><div class="file-label-ba
         + wrap(head_bar("Photos", "04", "pk-photo") + f'<div class="press-photos"><img src="{IMG_SQUARE}" alt="{esc(PHOTO_ALT)}" width="512" height="512" loading="lazy"><ul class="plain-list">'
                f'<li><a href="{IMG_PORTRAIT["jpg"]}" download>Portrait, 4:5 (1000×1250 JPG)</a></li><li><a href="{IMG_SQUARE}" download>Square (512×512 JPG)</a></li>'
                f'<li><a href="{IMG_OG}" download>Social card (1200×630 JPG)</a></li></ul></div>')
-        + wrap(head_bar("Links", "05", "pk-links") + '<ul class="plain-list">' + "".join(f'<li><a href="{esc(u)}" rel="me noopener">{esc(u)}</a></li>' for u in E["sameAs"]) + "</ul>")
+        + wrap(head_bar("Projects", "05", "pk-projects") + '<ul class="plain-list">' + "".join(
+            f'<li><strong><a href="/projects/{p["slug"]}/">{esc(p["name"])}</a></strong> ({esc(p["role"])}): {esc(p["one_liner"])}'
+            + (" " + esc(p["detail"]) if p["slug"] == "yumee" and p.get("detail") else "")
+            + (f' <a href="{esc(p["live"])}">{esc(p["live"].split("//")[-1])}</a>' if p["slug"] == "yumee" and p.get("live") else "") + "</li>" for p in P) + "</ul>")
+        + wrap(head_bar("Links", "06", "pk-links") + '<ul class="plain-list">' + "".join(f'<li><a href="{esc(u)}" rel="me noopener">{esc(u)}</a></li>' for u in E["sameAs"]) + "</ul>")
         + contact_box())
 pages.append(page("/press-kit/", "Press kit", f"Bios, links and images for {NAME}.", body, G))
 

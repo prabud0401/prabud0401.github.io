@@ -73,6 +73,43 @@
   "availability": "Available immediately",
   "projects": [
     {
+      "slug": "yumee",
+      "name": "YUMEE",
+      "one_liner": "Live custom e-commerce storefront, admin panel and studio POS for YUMEE, a custom-fit ethnic fashion label, plus a phased digital growth plan for social media and ads.",
+      "role": "Freelance Digital Consultant & Full-Stack Developer (sole developer and consultant, client project)",
+      "stack": [
+        "React",
+        "Vite",
+        "TypeScript",
+        "Python FastAPI",
+        "PostgreSQL (Supabase)",
+        "Railway",
+        "Cloudflare Pages",
+        "GA4",
+        "Google Search Console",
+        "Notion"
+      ],
+      "repo": null,
+      "live": "https://yumeestyles.com",
+      "status": "live (7 Dec 2026)",
+      "period": "Dec 2026 - present",
+      "caseStudy": {
+        "problem": "YUMEE is a custom-fit ethnic fashion label for women, kids, men and bridal wear, with made-to-order \"sketch-to-statement\" outfits. It needed more than a shop window: a custom e-commerce storefront of its own instead of a theme-based Shopify store, tools for the studio to manage products, stock and sizes, a point of sale for walk-in orders, and a plan for social media and ad campaigns.",
+        "role": "I am the freelance digital consultant and full-stack developer on this client project, and the sole developer and consultant. I handle the website end to end, from the storefront and admin panel to the studio POS, hosting, SEO and analytics, and I planned the social and ad-campaign growth work.",
+        "builtLabel": "What I built",
+        "built": "- A custom e-commerce storefront, moved off Shopify, with collections, product pages and WhatsApp ordering. It went live at yumeestyles.com on 7 December 2026, about 3 days after the 5 December kickoff.\n- An admin panel for products, collections and designers, with a shared materials and attributes master, stock that is deducted as orders come in, size charts the admin can edit, a public size guide with a cm/inch toggle, and audit logging.\n- A \"Customise your outfit\" configurator. It is built and launches after sign-off.\n- A staff-only studio POS for walk-in orders and measurements, with payment recording and WhatsApp receipts.\n- Production infrastructure: a custom domain with HTTPS and HSTS, redirects and email forwarding, separate staging and production environments, database migrations, and the API and database moved to Singapore to cut POS latency.\n- SEO and analytics: pages prerendered at build time, a sitemap, images served as AVIF and WebP, and Google Search Console verified and indexed, with GA4 linked. Consent-based GA4 and Meta Pixel tracking is in progress.\n- A phased digital growth plan, run in Notion, covering social media, Instagram, and Meta, Google, YouTube and WhatsApp ads.",
+        "stack": "React (Vite, vite-react-ssg), TypeScript, Python FastAPI, PostgreSQL on Supabase (row-level security, Alembic migrations), Railway, Cloudflare Pages, DNS and Email Routing, AVIF/WebP images, GA4, Google Search Console, Notion, Git/GitHub, and AI coding tools.",
+        "outcome": "The storefront has been live at yumeestyles.com since 7 December 2026. Measured on 8 December 2026, Lighthouse mobile scored 100 on all five collection pages (largest contentful paint 1.0 to 1.1 seconds) and 98 on the home page (1.6 seconds), and a women's collection page went from 3.8 seconds to about 1.0 second LCP after the prerender fix. The configurator launches after sign-off, and consent-based analytics is in progress. The engagement is ongoing (Dec 2026 - present).",
+        "links": [
+          {
+            "label": "Live site",
+            "url": "https://yumeestyles.com"
+          }
+        ]
+      },
+      "detail": "Custom storefront moved off Shopify, with collections, product pages and WhatsApp ordering, live about 3 days after the 5 Dec 2026 kickoff. Admin panel with order-driven stock deduction, admin-editable size charts and a public cm/inch size guide, and audit logging. Staff-only studio POS for walk-in orders, measurements and receipts. Production setup with staging and production, and the API and database in Singapore to cut POS latency. SEO with build-time prerendering, a sitemap and Search Console; Lighthouse mobile 100 on all five collection pages. Phased growth plan for social media, Instagram and ads, run in Notion."
+    },
+    {
       "slug": "nexabloom",
       "name": "NexaBloom",
       "one_liner": "Trilingual (English/Sinhala/Tamil), mobile-first online store for a Sri Lankan retail client.",
@@ -109,6 +146,25 @@
       }
     },
     {
+      "slug": "workervoice-uae",
+      "name": "WorkerVoice UAE",
+      "one_liner": "AI agent that helps foreign workers in the UAE understand their legal rights.",
+      "role": "Builder, AI Underground Team 2 (Create AI Agents Championship entry)",
+      "stack": [
+        "AI agents"
+      ],
+      "repo": null,
+      "live": null,
+      "status": "in progress",
+      "period": "Dec 2026 - present",
+      "caseStudy": {
+        "problem": "Foreign workers in the UAE often find it hard to understand their legal rights.",
+        "role": "I am a builder on AI Underground Team 2. WorkerVoice UAE is a team build and our entry for the Create AI Agents Championship, run with the Dubai Chamber of Digital Economy.",
+        "stack": "AI agents.",
+        "outcome": "In progress since December 2026. The submission window runs into early January 2027."
+      }
+    },
+    {
       "slug": "smpl",
       "name": "SMPL",
       "one_liner": "AI business operator for UAE micro-businesses: an AI agent that helps run sales and invoicing, with human approval before a sale is recorded.",
@@ -134,48 +190,6 @@
             "url": "https://prabud0401.github.io/writing/an-ai-agent-that-asks-before-it-acts/"
           }
         ]
-      }
-    },
-    {
-      "slug": "workervoice-uae",
-      "name": "WorkerVoice UAE",
-      "one_liner": "AI agent that helps foreign workers in the UAE understand their legal rights.",
-      "role": "Builder, AI Underground Team 2 (Create AI Agents Championship entry)",
-      "stack": [
-        "AI agents"
-      ],
-      "repo": null,
-      "live": null,
-      "status": "in progress",
-      "period": "Dec 2026 - present",
-      "caseStudy": {
-        "problem": "Foreign workers in the UAE often find it hard to understand their legal rights.",
-        "role": "I am a builder on AI Underground Team 2. WorkerVoice UAE is a team build and our entry for the Create AI Agents Championship, run with the Dubai Chamber of Digital Economy.",
-        "stack": "AI agents.",
-        "outcome": "In progress since December 2026. The submission window runs into early January 2027."
-      }
-    },
-    {
-      "slug": "yumee",
-      "name": "YUMEE",
-      "one_liner": "Website, social pages and ad-campaign plan for a custom-fit ethnic fashion label.",
-      "role": "Developer and project lead (client project)",
-      "stack": [
-        "Next.js",
-        "TypeScript",
-        "Tailwind CSS"
-      ],
-      "repo": null,
-      "live": null,
-      "status": "in progress (planning and build)",
-      "period": "Dec 2026 - present",
-      "caseStudy": {
-        "problem": "A custom-fit ethnic fashion label needed a website, social pages and an ad-campaign plan.",
-        "role": "I am the developer and project lead on this client project.",
-        "built": "I am building the website, the social pages and the ad-campaign plan. The website is a Next.js app styled with Tailwind CSS.",
-        "builtLabel": "What I'm building",
-        "stack": "Next.js, TypeScript, Tailwind CSS.",
-        "outcome": "In progress since December 2026. It is in planning and build, so it is not live yet."
       }
     },
     {
